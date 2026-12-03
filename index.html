@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>昭昭医考 · 1对1服务后台原型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 20% 0%,#eaf2fb 0,#f4f7fb 40%,#eef2f7 100%);
+    color:#1f2d3d;padding:32px}
+  .wrap{width:100%;max-width:920px}
+  .head{text-align:center;margin-bottom:34px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;
+    color:#337ab7;background:#e8f1fb;border:1px solid #cfe0f3;padding:6px 14px;border-radius:20px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3fae5a;box-shadow:0 0 0 3px rgba(63,174,90,.15)}
+  h1{font-size:30px;margin:18px 0 8px;letter-spacing:.5px}
+  .sub{color:#6b7c93;font-size:14px;line-height:1.7}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+  .card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e3eaf2;
+    border-radius:14px;padding:26px 24px;box-shadow:0 8px 26px rgba(31,61,102,.06);
+    transition:transform .18s,box-shadow .18s,border-color .18s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(31,61,102,.14);border-color:#bcd6ef}
+  .ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;margin-bottom:16px}
+  .ico.blue{background:#e8f1fb;color:#337ab7}
+  .ico.green{background:#e7f6ec;color:#2f9e54}
+  .card h2{font-size:18px;margin-bottom:8px}
+  .card p{font-size:13px;color:#6b7c93;line-height:1.7}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tag{font-size:11px;color:#51637a;background:#f1f5fa;border:1px solid #e2eaf3;padding:3px 8px;border-radius:6px}
+  .foot{text-align:center;color:#93a3b8;font-size:12px;margin-top:30px;line-height:1.8}
+  @media(max-width:720px){.cards{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <span class="logo"><span class="dot"></span> 1对1服务增量 · 可交互原型</span>
+      <h1>昭昭医考 · 1对1服务后台</h1>
+      <div class="sub">纯前端演示版本，数据为示例 mock；页面右上角可打开对应「PRD 标注」查看/编辑需求说明。</div>
+    </div>
+    <div class="cards">
+      <a class="card" href="admin.html">
+        <div class="ico blue">🖥️</div>
+        <h2>网校后台</h2>
+        <p>运营 / 教务管理端：服务讲师、排班、商品、订单、学员评价与服务记录。</p>
+        <div class="tags">
+          <span class="tag">服务讲师列表</span><span class="tag">即时答疑排班</span>
+          <span class="tag">商品管理</span><span class="tag">订单管理</span><span class="tag">学员评价</span>
+        </div>
+      </a>
+      <a class="card" href="teacher.html">
+        <div class="ico green">🎥</div>
+        <h2>教务平台 · 教师工作台</h2>
+        <p>基于腾讯云 IM / TUICallKit 的视频答疑：单会话接待、左侧视频 + 右侧 AI 答疑资料、服务记录。</p>
+        <div class="tags">
+          <span class="tag">视频答疑</span><span class="tag">单会话</span>
+          <span class="tag">AI 答疑资料</span><span class="tag">服务记录</span>
+        </div>
+      </a>
+    </div>
+    <div class="foot">演示环境 · 建议使用新版 Chrome / Edge 浏览器<br>数据仅存于浏览器本地，刷新后恢复初始演示数据</div>
+  </div>
+</body>
+</html>
