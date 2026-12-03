@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教务平台 · 答疑工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#337AB7;--brand-2:#2B6A9E;--brand-soft:#EAF2FA;--brand-line:#C6DBEC;
+  --ink:#1D2129;--sub:#4E5969;--muted:#86909C;--faint:#C9CDD4;
+  --line:#E5E8EF;--line-soft:#F2F4F8;--bg:#F0F2F5;--card:#fff;
+  --green:#00B578;--green-soft:#E8F8F1;--green-line:#B7E8D4;
+  --red:#F53F3F;--red-soft:#FEECEC;--red-line:#FBC4C4;
+  --amber:#E6A23C;--amber-soft:#FDF6EC;
+  --purple:#7B61FF;--purple-soft:#F1EEFF;
+  --shadow:0 8px 30px rgba(20,40,70,.08);
+}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+input{font-family:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.avatar{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:600;flex:none}
+.avatar.sm{width:34px;height:34px;font-size:13px}
+.avatar.xl{width:96px;height:96px;font-size:36px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font-size:10.5px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);white-space:nowrap}
+.tag.red{background:var(--red-soft);color:#E5484D;border-color:var(--red-line)}
+.tag.gray{background:#F5F6F8;color:var(--muted);border-color:var(--line)}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:var(--green-line)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 0 3px rgba(0,181,120,.15);margin-right:5px;vertical-align:1px}
+
+/* ---------- 外壳 / 侧栏 ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:214px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:60}
+.side-brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line-soft);flex:none}
+.side-brand .logo{width:34px;height:34px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.side-brand b{display:block;font-size:13.5px}
+.side-brand span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.side-nav{flex:1;padding:14px 10px;overflow:auto}
+.side-group{margin-bottom:16px}
+.side-group-title{font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.6px;padding:0 10px 7px}
+.side-item{display:flex;align-items:center;gap:9px;height:38px;padding:0 10px;border-radius:7px;font-size:12.5px;color:var(--sub);cursor:pointer;white-space:nowrap;transition:.14s}
+.side-item .ic{width:16px;height:16px;color:var(--muted)}
+.side-item:hover{background:var(--line-soft);color:var(--ink)}
+.side-item.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.side-item.active .ic{color:var(--brand)}
+.side-badge{margin-left:auto;min-width:20px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.side-foot{border-top:1px solid var(--line-soft);padding:14px 16px;display:flex;align-items:center;gap:9px;flex:none}
+.side-foot b{display:block;font-size:12px}
+.side-foot > div span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;background:linear-gradient(90deg,#337AB7,#2B6A9E);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(20,60,100,.18)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.95;min-width:0}
+.crumb i{opacity:.45;font-style:normal}
+.crumb b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--sub);font-size:12.5px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand-line);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(51,122,183,.24)}
+.btn.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.2);color:#fff}
+.btn.full{width:100%;height:40px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.teacher{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.2)}
+.teacher b{display:block;font-size:12.5px}
+.teacher > div span{display:block;font-size:10px;opacity:.78;margin-top:1px}
+
+/* ---------- 页面 ---------- */
+.page{max-width:1240px;width:100%;margin:0 auto;padding:24px 24px 60px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:21px;letter-spacing:.3px}
+.page-head p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.work-notice{display:flex;align-items:center;gap:8px;background:#FFF9EE;border:1px solid #F5DAB1;color:#8A5A12;border-radius:9px;padding:10px 14px;margin-bottom:14px;font-size:11.5px;cursor:pointer;transition:.14s}
+.work-notice:hover{background:#FFF4E0}
+.work-notice b{color:#B26A00}
+.work-notice-link{margin-left:auto;color:var(--brand);font-size:11px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:26px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.stat-value small{font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+.stat-foot{font-size:10.5px;color:var(--faint);margin-top:7px}
+.stat-ico{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.stat-ico.green{background:var(--green-soft);color:var(--green)}
+.stat-ico.amber{background:var(--amber-soft);color:var(--amber)}
+.stat-ico.red{background:var(--red-soft);color:var(--red)}
+
+.content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,.8fr);grid-template-areas:"queue question" "queue recent";gap:16px;align-items:start}
+.queue-card{grid-area:queue}
+.question-card{grid-area:question}
+.recent-card{grid-area:recent}
+
+/* ---------- 答疑工作台 · 收件箱布局 ---------- */
+.console-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.console-title{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:.3px}
+.online-pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:var(--green-soft);color:var(--green);border:1px solid var(--green-line);font-size:10.5px;font-weight:500}
+.console-head p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.console-metrics{display:flex;gap:8px;flex-wrap:wrap}
+.console-metrics span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:11px;color:var(--muted);box-shadow:var(--shadow)}
+.console-metrics b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.inbox-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:stretch;height:calc(100vh - 250px);min-height:520px}
+.inbox{display:flex;flex-direction:column;overflow:hidden}
+.inbox-head{padding:14px 14px 10px;border-bottom:1px solid var(--line-soft);flex:none}
+.inbox-title{font-size:13px;font-weight:600}
+.inbox-tabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.inbox-tab{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--sub)}
+.inbox-tab:hover{border-color:var(--brand-line);color:var(--brand)}
+.inbox-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.inbox-search{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font-size:11.5px;outline:none;background:#fff;color:var(--ink)}
+.inbox-search:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.inbox-list{flex:1;overflow:auto;padding:6px 8px 10px}
+.inbox-item{display:flex;gap:9px;padding:11px 9px;border-radius:8px;border-bottom:1px solid var(--line-soft);cursor:pointer;transition:.14s}
+.inbox-item:last-child{border-bottom:none}
+.inbox-item:hover{background:#FAFCFE}
+.inbox-item.on{background:var(--brand-soft)}
+.inbox-main{flex:1;min-width:0}
+.inbox-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.inbox-line b{font-size:12.5px}
+.inbox-q{font-size:11.5px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox-meta{font-size:10px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.inbox-empty{padding:42px 14px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7}
+.conversation{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.conv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap;flex:none}
+.conv-person{display:flex;align-items:center;gap:10px;min-width:0}
+.conv-person .avatar{width:38px;height:38px;font-size:14px}
+.conv-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.conv-meta{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+.conv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.conv-action{height:32px;padding:0 12px;border-radius:6px;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;color:var(--sub)}
+.conv-action.ai{border-color:#DDD5FF;background:var(--purple-soft);color:#6B4FF0}
+.conv-action.ai:hover{background:#E7E1FF}
+.conv-action.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 8px rgba(0,181,120,.22)}
+.conv-action.primary:hover{background:#009E68}
+.conv-action .ic{width:15px;height:15px}
+.conv-body{flex:1;overflow:auto;padding:18px;background:#F7F9FC;display:flex;flex-direction:column;gap:10px;min-height:0}
+.conv-day{align-self:center;font-size:10px;color:var(--faint);background:rgba(0,0,0,.04);padding:3px 9px;border-radius:9px;flex:none}
+.conv-msg{max-width:88%;display:flex;flex-direction:column;gap:3px}
+.conv-msg.stu{align-self:flex-start}
+.conv-msg.me{align-self:flex-end;align-items:flex-end}
+.conv-bubble{padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.conv-msg.stu .conv-bubble{background:#fff;border:1px solid var(--line);border-top-left-radius:3px;color:var(--sub)}
+.conv-msg.me .conv-bubble{background:var(--brand);color:#fff;border-top-right-radius:3px}
+.conv-time{font-size:9.5px;color:var(--faint)}
+.conv-hint{align-self:center;font-size:10.5px;color:var(--faint);margin-top:4px;text-align:center;line-height:1.6}
+.conv-compose{border-top:1px solid var(--line-soft);background:#fff;padding:10px 14px 12px;flex:none}
+.conv-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.conv-quick button{height:24px;padding:0 9px;border-radius:12px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand);font-size:10.5px}
+.conv-quick button:hover{background:#DCEBF7}
+.conv-input-row{display:flex;gap:8px}
+.conv-input-row input{flex:1;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 11px;font-size:12px;outline:none}
+.conv-input-row input:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.conv-input-row .btn{height:38px;padding:0 16px}
+.conv-empty{flex:1;display:grid;place-items:center;color:var(--muted);font-size:12px;padding:40px;text-align:center;line-height:1.8}
+.wb-q-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;flex:none}
+.wb-q-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);margin-bottom:6px}
+.wb-q-text{font-size:12.5px;line-height:1.8;color:var(--sub);white-space:pre-wrap;word-break:break-word}
+.wb-ai-title{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--sub);margin-top:4px}
+.wb-ai-title .faint{font-weight:400;font-size:10px;margin-left:2px}
+.wb-ai-title .ai-badge{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7B61FF,#4E7CFF);color:#fff;display:grid;place-items:center;font-size:9px;font-weight:700}
+.conv-compose .ai-quick{margin-top:0;margin-bottom:8px}
+.conv-ai-note{font-size:10px;color:var(--faint);margin-top:7px;line-height:1.6}
+
+/* ---------- 单会话工作台 / 视频 ---------- */
+.im-pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:var(--green-soft);color:var(--green);border:1px solid var(--green-line);font-size:10.5px;font-weight:500}
+.work-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:16px;height:calc(100vh - 250px);min-height:520px}
+.stage{display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(155deg,#F7FBFF,#FFFFFF 55%)}
+.stage-idle{max-width:480px;position:relative;z-index:1}
+.stage-video-icon{width:84px;height:84px;border-radius:24px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin:0 auto 18px;border:1px solid var(--brand-line)}
+.stage-video-icon .ic{width:38px;height:38px}
+.stage-idle h2{font-size:20px;letter-spacing:.3px}
+.stage-idle p{font-size:12px;color:var(--muted);line-height:1.75;margin-top:8px}
+.stage-actions{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.im-readiness{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-size:10.5px;color:var(--faint);background:#F7F9FC;border:1px solid var(--line-soft);border-radius:14px;padding:5px 10px}
+.last-session{display:flex;align-items:center;gap:9px;margin-top:20px;padding:10px 12px;background:#fff;border:1px solid var(--line-soft);border-radius:9px;text-align:left}
+.last-session .ls-main{flex:1;min-width:0}
+.last-session b{display:block;font-size:11.5px}
+.last-session .ls-main span{display:block;font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.last-session .avatar{flex:none}
+.last-session .tag{flex:none}
+.ai-work{display:flex;flex-direction:column;overflow:hidden}
+.ai-work-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-soft);flex:none}
+.ai-work-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ai-work-title .faint{font-size:10px;color:var(--faint);font-weight:400}
+.ai-work-body{flex:1;overflow:auto;padding:16px;background:#F7F9FC;display:flex;flex-direction:column;gap:10px;min-height:0}
+.ai-work-compose{border-top:1px solid var(--line-soft);padding:10px 12px 12px;background:#fff;flex:none}
+.ai-work-compose .ai-quick{margin-top:0;margin-bottom:8px}
+.ai-empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.8;padding:30px}
+.ai-empty .stage-video-icon{width:56px;height:56px;border-radius:16px;margin-bottom:12px}
+.ai-empty .stage-video-icon .ic{width:24px;height:24px}
+.ai-work .wb-q-card{background:#fff}
+.ai-work .ai-thread{padding:0}
+
+.video-ring{width:min(540px,94vw)}
+.ring-video{position:relative;width:100%;height:210px;border-radius:16px;overflow:hidden;background:radial-gradient(500px 260px at 50% 20%,#3B83BD,#173E68 65%,#0C233D);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin:16px 0 14px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.ring-video .avatar{width:92px;height:92px;font-size:34px}
+.ring-video-tag{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);font-size:10px}
+.ring-self{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px 7px;font-size:10px}
+.ring-self .avatar{width:24px;height:24px;font-size:10px;box-shadow:none}
+.video-incall{position:relative;width:100%;height:100%;padding:0;display:flex}
+.call-split{display:flex;width:100%;height:100%;min-width:0}
+.call-video-pane{flex:1;min-width:0;position:relative;background:#0B1F35}
+.call-qa-pane{width:min(520px,46vw);flex:none;display:flex;flex-direction:column;background:#fff;color:var(--ink);border-left:1px solid rgba(255,255,255,.12);overflow:hidden}
+.call-qa-head{padding:15px 16px;border-bottom:1px solid var(--line-soft);flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.call-qa-prd{height:24px;padding:0 8px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:10px;cursor:pointer;flex:none}
+.call-qa-prd:hover{border-color:var(--brand-line);color:var(--brand)}
+.call-qa-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.call-qa-title .ic{width:16px;height:16px;color:var(--purple)}
+.call-qa-sub{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.call-qa-body{flex:1;overflow:auto;padding:14px;background:#F7F9FC;display:flex;flex-direction:column;gap:10px;min-height:0}
+.call-qa-body .wb-q-card{background:#fff}
+.call-qa-body .ai-thread{padding:0}
+.call-qa-compose{border-top:1px solid var(--line-soft);padding:10px 12px 12px;background:#fff;flex:none}
+.call-qa-compose .ai-quick{margin-top:0;margin-bottom:8px}
+.video-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0B1F35}
+.video-remote{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#2E6FA8,#0C233D 72%)}
+.video-remote .avatar{width:130px;height:130px;font-size:48px;opacity:.95}
+.remote-label{position:absolute;left:24px;bottom:24px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);font-size:10px}
+.video-local{position:absolute;right:24px;top:92px;width:160px;height:106px;border-radius:10px;background:linear-gradient(145deg,#1D4E89,#122E4A);border:1px solid rgba(255,255,255,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10px;color:rgba(255,255,255,.8);z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.24);overflow:hidden}
+.video-local .avatar{width:30px;height:30px;font-size:11px;box-shadow:none}
+.video-local.off{background:#16283A;color:var(--faint)}
+.video-topbar{position:absolute;left:0;right:0;top:0;height:76px;display:flex;align-items:center;gap:14px;padding:0 24px;background:linear-gradient(rgba(0,0,0,.48),transparent);z-index:5}
+.video-person{display:flex;align-items:center;gap:8px;min-width:0}
+.video-person b{display:block;font-size:13px}
+.video-call-meta{display:block;font-size:10px;color:rgba(255,255,255,.66);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-call-meta .sep{margin:0 5px;opacity:.5}
+.video-status{display:inline-flex;align-items:center;font-size:10.5px;color:rgba(255,255,255,.8);margin-left:8px}
+.incall-timer{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:1px;margin-left:auto}
+.video-question-card{position:absolute;left:24px;bottom:104px;width:min(540px,52vw);background:rgba(7,20,35,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 13px;z-index:4;color:#fff}
+.video-question-card .cq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:rgba(255,255,255,.62);margin-bottom:5px}
+.video-question-card .cq-head button{font-size:10px;color:#9BD6FF;display:inline-flex;align-items:center;gap:4px}
+.video-question-card .cq-head button .ic{width:12px;height:12px}
+.video-question-card p{font-size:11.5px;line-height:1.65;max-height:70px;overflow:auto;white-space:pre-wrap;color:rgba(255,255,255,.9)}
+.video-controls{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:30px;padding:9px 20px;border-radius:42px;background:rgba(7,20,35,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);z-index:6}
+.video-controls .ctrl{width:50px;height:50px}
+.video-controls .ctrl-item span{font-size:10px;color:rgba(255,255,255,.62)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line-soft)}
+.card-head h3{font-size:13.5px}
+.card-head p{font-size:10.5px;color:var(--muted);margin-top:3px}
+.count-pill{min-width:26px;height:24px;padding:0 8px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.filter-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 15px;box-shadow:var(--shadow);margin-bottom:14px}
+.filter-bar .field{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.filter-bar .field label{color:var(--sub)}
+.filter-bar .input,.filter-bar .select{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 11px;font-size:12px;background:#fff;color:var(--ink);outline:none}
+.filter-bar .input:focus,.filter-bar .select:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.filter-actions{display:flex;gap:8px;margin-left:auto}
+.filter-actions .btn{height:34px;padding:0 14px;font-size:12px}
+.service-tabs{display:flex;gap:6px;padding:10px 14px 2px;flex-wrap:wrap}
+.service-tab{height:29px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:11.5px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.service-tab span{font-size:10px;color:var(--muted)}
+.service-tab:hover{border-color:var(--brand-line);color:var(--brand)}
+.service-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.service-tab.on span{color:rgba(255,255,255,.82)}
+.queue{padding:6px 10px 10px}
+.q-row{display:flex;align-items:center;gap:12px;padding:12px 9px;border-bottom:1px solid var(--line-soft);border-radius:8px;transition:.14s;cursor:pointer}
+.q-row:last-child{border-bottom:none}
+.q-row:hover{background:#FAFCFE}
+.q-row.sel{background:var(--brand-soft)}
+.q-main{flex:1;min-width:0}
+.q-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q-name b{font-size:13px}
+.q-sub{font-size:10px;color:var(--muted)}
+.q-topic{font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accept-sm{height:30px;padding:0 13px;border-radius:6px;background:var(--green);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;flex:none;box-shadow:0 3px 8px rgba(0,181,120,.22)}
+.accept-sm:hover{background:#009E68}
+.accept-sm .ic{width:14px;height:14px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:12px}
+.empty b{display:block;color:var(--sub);font-size:13px;margin-bottom:4px}
+
+/* 学员问题 */
+.q-body{padding:16px 18px 18px}
+.q-person{display:flex;align-items:center;gap:10px}
+.q-person .q-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q-person .q-sub{font-size:10.5px;color:var(--muted);margin-top:3px}
+.q-label{font-size:10.5px;color:var(--muted);margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between}
+.q-text{font-size:12px;line-height:1.8;color:var(--sub);background:#F7F9FC;border:1px solid var(--line-soft);border-radius:8px;padding:11px 13px;white-space:pre-wrap;max-height:170px;overflow:auto}
+.q-actions{display:flex;gap:8px;margin-top:14px}
+.ai-btn{border-color:var(--brand-line);background:var(--brand-soft);color:var(--brand);height:34px;padding:0 13px;font-size:11.5px}
+.ai-btn:hover{background:#DCEBF7}
+.ai-btn .ic{width:15px;height:15px;color:var(--brand)}
+.q-empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:11.5px}
+.recent{padding:8px 18px 14px}
+.r-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.r-row:last-child{border-bottom:none}
+.r-main{flex:1;min-width:0}
+.r-main b{display:block;font-size:12px}
+.r-main span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.r-dur{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
+.r-dur span{display:block;font-size:9.5px;color:var(--faint);margin-top:2px}
+
+/* ---------- 来电层 ---------- */
+.call-layer{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 50% -10%,#2E6FA8 0%,#173E68 48%,#0C233D 100%);color:#fff;overflow:hidden}
+.call-layer.show{display:flex}
+.call-decor{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.call-decor.d1{width:420px;height:420px;background:#2F8FD8;left:-140px;top:-160px}
+.call-decor.d2{width:360px;height:360px;background:#157A8A;right:-120px;bottom:-140px}
+.ringing{position:relative;z-index:2;width:min(440px,92vw);display:flex;flex-direction:column;align-items:center;text-align:center;animation:fadeUp .35s ease}
+.call-kicker{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:11px;letter-spacing:.4px}
+.ring-dot{width:7px;height:7px;border-radius:50%;background:#3EE6A8;box-shadow:0 0 0 0 rgba(62,230,168,.55);animation:pulseDot 1.6s infinite}
+.ring-wrap{position:relative;width:180px;height:180px;display:grid;place-items:center;margin:34px 0 18px}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.28);animation:ringPulse 2.4s infinite}
+.ring.r1{inset:0}
+.ring.r2{inset:18px;animation-delay:.8s}
+.ring.r3{inset:36px;animation-delay:1.6s}
+.ring-wrap .avatar{z-index:2}
+.ringing h2{font-size:26px;font-weight:600;letter-spacing:.5px}
+.ring-meta{font-size:12px;opacity:.72;margin-top:7px;font-variant-numeric:tabular-nums}
+.ring-meta .sep,.caller-meta .sep{margin:0 7px;opacity:.55}
+.ring-topic{margin-top:18px;width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 15px;text-align:left}
+.ring-topic span{display:block;font-size:10px;opacity:.66;margin-bottom:4px}
+.ring-topic b{font-size:13.5px;font-weight:500;line-height:1.5}
+.ring-wait{font-size:11px;opacity:.6;margin-top:10px}
+.ring-actions{display:flex;gap:60px;margin-top:28px}
+.call-action{display:flex;flex-direction:column;align-items:center;gap:9px}
+.call-action span{font-size:11.5px;opacity:.8}
+.call-btn{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:.18s;box-shadow:0 10px 28px rgba(0,0,0,.26)}
+.call-btn .ic{width:28px;height:28px}
+.call-btn.decline{background:#F04A4A}
+.call-btn.decline:hover{background:#D93A3A}
+.call-btn.accept{background:#17B978;animation:acceptPulse 1.9s infinite}
+.call-btn.accept:hover{background:#0FA66A}
+.ring-hint{font-size:10px;opacity:.45;margin-top:26px}
+
+/* ---------- 通话中 ---------- */
+.incall{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;padding:0 24px 24px;animation:fadeUp .3s ease}
+.incall-top{height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.1);flex:none}
+.incall-state{display:inline-flex;align-items:center;font-size:12.5px;letter-spacing:.4px;opacity:.9}
+.incall-timer{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.incall-main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 0;overflow:auto}
+.caller-zone{text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;max-width:680px}
+.wave-wrap{display:flex;flex-direction:column;align-items:center}
+.wave{display:flex;align-items:center;gap:4px;height:24px;margin-top:14px}
+.wave i{display:block;width:4px;border-radius:2px;background:rgba(255,255,255,.62);height:8px;animation:wave 1.15s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s;height:14px}
+.wave i:nth-child(3){animation-delay:.24s;height:20px}
+.wave i:nth-child(4){animation-delay:.36s;height:13px}
+.wave i:nth-child(5){animation-delay:.48s;height:9px}
+.caller-zone h2{font-size:23px;margin-top:12px;font-weight:600}
+.caller-meta{font-size:11.5px;opacity:.66;margin-top:6px;font-variant-numeric:tabular-nums}
+.topic-pill{margin-top:14px;padding:7px 15px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:12px;max-width:92%}
+.call-question{margin-top:14px;width:min(560px,94%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;text-align:left}
+.cq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;opacity:.68;margin-bottom:5px}
+.cq-head button{font-size:10px;color:#9BD6FF;display:inline-flex;align-items:center;gap:4px}
+.cq-head button .ic{width:12px;height:12px}
+.call-question p{font-size:11.5px;line-height:1.7;opacity:.92;max-height:92px;overflow:auto;white-space:pre-wrap}
+
+.chat{background:rgba(255,255,255,.98);color:var(--ink);border-radius:12px;height:min(58vh,520px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)}
+.chat-head{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line-soft);flex:none}
+.chat-head b{font-size:12px}
+.chat-head span{font-size:10px;color:var(--green)}
+.chat-body{flex:1;overflow:auto;padding:13px 12px;background:#F7F9FC;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:86%;padding:8px 11px;border-radius:10px;font-size:11.5px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+.msg.stu{background:#fff;border:1px solid var(--line);align-self:flex-start;border-top-left-radius:3px}
+.msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+.msg.sys{align-self:center;background:rgba(0,0,0,.05);color:var(--muted);font-size:10px;padding:4px 9px;border-radius:9px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line-soft);background:#fff;flex:none}
+.quick button{height:24px;padding:0 9px;border-radius:12px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand);font-size:10.5px}
+.chat-input{display:flex;gap:7px;padding:9px 11px;border-top:1px solid var(--line-soft);background:#fff;flex:none}
+.chat-input input{flex:1;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:11.5px;outline:none}
+.chat-input input:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.chat-input button{height:32px;padding:0 13px;border-radius:6px;background:var(--brand);color:#fff;font-size:11.5px}
+
+.incall-controls{display:flex;justify-content:center;gap:38px;padding-top:6px;flex:none}
+.ctrl-item{display:flex;flex-direction:column;align-items:center;gap:7px}
+.ctrl-item span{font-size:10.5px;opacity:.62}
+.ctrl{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;transition:.16s}
+.ctrl:hover{background:rgba(255,255,255,.22)}
+.ctrl.active{background:#fff;color:var(--brand);border-color:#fff}
+.ctrl.ai{background:rgba(123,97,255,.24);border-color:rgba(160,140,255,.5);color:#DCD5FF}
+.ctrl.ai:hover{background:rgba(123,97,255,.36)}
+.ctrl.end{background:#F04A4A;border-color:#F04A4A}
+.ctrl.end:hover{background:#D93A3A}
+.ctrl .ic{width:23px;height:23px}
+.chat-toggle{display:none;height:30px;padding:0 12px;font-size:11px;border-radius:6px}
+
+/* ---------- AI 答疑 ---------- */
+.ai-layer{position:fixed;inset:0;z-index:140;display:none;background:rgba(10,25,45,.48);backdrop-filter:blur(2px)}
+.ai-layer.show{display:block}
+.ai-panel{position:absolute;right:0;top:0;bottom:0;width:min(480px,96vw);background:#fff;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.25);animation:slideIn .24s ease}
+.ai-head{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line-soft);flex:none}
+.ai-title{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.ai-badge{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#7B61FF,#4E7CFF);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.5px}
+.ai-close{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.ai-close:hover{background:var(--line-soft);color:var(--ink)}
+.ai-body{flex:1;overflow:auto;padding:18px}
+.ai-question-box{background:#F7F9FC;border:1px solid var(--line-soft);border-radius:9px;padding:12px 14px}
+.ai-question-box .l{font-size:10px;color:var(--muted);margin-bottom:6px}
+.ai-question-box p{font-size:12px;line-height:1.75;color:var(--sub);white-space:pre-wrap}
+.ai-answer-label{display:flex;align-items:center;gap:7px;margin:18px 0 8px;font-size:11px;color:var(--sub);font-weight:600}
+.ai-answer-label .dot{width:7px;height:7px;border-radius:50%;background:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
+.ai-answer-label .note{font-weight:400;font-size:10px;color:var(--faint);margin-left:auto}
+.ai-answer{background:#FBFAFF;border:1px solid #E8E3FF;border-radius:9px;padding:13px 15px;font-size:12px;line-height:1.9;color:var(--sub);white-space:pre-wrap}
+.ai-thread{display:flex;flex-direction:column;gap:10px}
+.ai-msg{max-width:93%;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.ai-msg.ai{background:#FBFAFF;border:1px solid #E8E3FF;color:var(--sub);align-self:flex-start;border-top-left-radius:3px}
+.ai-msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+.ai-msg.typing{color:var(--muted);font-size:11px;display:flex;align-items:center;gap:7px}
+.typing-dots{display:inline-flex;gap:3px}
+.typing-dots i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing-dots i:nth-child(2){animation-delay:.15s}
+.typing-dots i:nth-child(3){animation-delay:.3s}
+.ai-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ai-quick button{height:26px;padding:0 10px;border-radius:13px;border:1px solid #DDD5FF;background:var(--purple-soft);color:#6B4FF0;font-size:10.5px}
+.ai-quick button:hover{background:#E7E1FF}
+.ai-compose{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line-soft);flex:none;background:#fff}
+.ai-compose input{flex:1;height:36px;border:1px solid var(--line);border-radius:7px;padding:0 11px;font-size:12px;outline:none}
+.ai-compose input:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.ai-compose button{height:36px;padding:0 15px;border-radius:7px;background:var(--brand);color:#fff;font-size:12px}
+.ai-compose button:disabled{opacity:.5;cursor:not-allowed}
+.ai-tip{margin-top:12px;font-size:10.5px;color:var(--faint);line-height:1.7}
+.ai-foot{border-top:1px solid var(--line-soft);padding:12px 18px;display:flex;gap:8px;justify-content:flex-end;flex:none}
+
+/* ---------- 服务记录 ---------- */
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:#F5DAB1}
+.stats.record-stats{grid-template-columns:repeat(3,1fr)}
+.table-scroll{overflow:auto}
+.records-table{width:100%;min-width:1180px;border-collapse:collapse}
+.records-table th{background:#FAFBFC;color:var(--muted);font-size:11px;font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.records-table td{padding:12px 14px;border-bottom:1px solid var(--line-soft);font-size:12px;vertical-align:top}
+.records-table tr:last-child td{border-bottom:none}
+.record-person{display:flex;align-items:center;gap:9px}
+.record-person b{display:block;font-size:12px}
+.record-person > div span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.records-table .rec-q{max-width:300px;white-space:normal;line-height:1.6;color:var(--sub)}
+.records-table .rec-q b{display:block;font-size:11.5px;color:var(--ink);margin-bottom:2px}
+.records-table .rec-q div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.records-table .link{color:var(--brand);font-size:11.5px;cursor:pointer}
+.record-modal{width:min(500px,94vw);max-height:86vh;overflow:auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:fadeUp .28s ease}
+.record-detail-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.record-detail-head .q-name{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700}
+.record-detail-head .q-sub{font-size:10.5px;color:var(--muted);margin-top:3px}
+.record-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.record-detail-grid div{background:#F7F9FC;border-radius:8px;padding:9px 11px}
+.record-detail-grid span{display:block;font-size:10px;color:var(--muted)}
+.record-detail-grid b{display:block;font-size:11.5px;margin-top:2px;line-height:1.5}
+
+/* ---------- 最小化通话 ---------- */
+.call-minimize{position:absolute;top:22px;right:24px;z-index:3;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11px;transition:.15s}
+.call-minimize:hover{background:rgba(255,255,255,.22)}
+.call-minimize .ic{width:14px;height:14px}
+.call-minimize.inline{position:static;height:30px}
+.mini-call{position:fixed;right:24px;top:76px;z-index:95;display:none;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;box-shadow:0 14px 44px rgba(20,40,70,.22);min-width:330px;max-width:calc(100vw - 48px)}
+.mini-call.show{display:flex;animation:slideUp .2s ease}
+.mini-main{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer}
+.mini-main:hover .mini-info b{color:var(--brand)}
+.mini-info{flex:1;min-width:0}
+.mini-info b{display:block;font-size:12px;transition:.15s}
+.mini-info span{display:block;font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-timer{font-size:13px;font-weight:600;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-actions{display:flex;gap:6px;flex:none}
+.mini-btn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:.15s}
+.mini-btn.green{background:var(--green)}
+.mini-btn.green:hover{background:#009E68}
+.mini-btn.red{background:#F04A4A}
+.mini-btn.red:hover{background:#D93A3A}
+.mini-btn.gray{background:#8A94A6}
+.mini-btn.gray.active{background:var(--brand)}
+.mini-btn.brand{background:var(--brand)}
+.mini-btn.brand:hover{background:var(--brand-2)}
+.mini-btn .ic{width:15px;height:15px}
+@keyframes slideUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- 结束弹窗 ---------- */
+.modal-layer{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(12,28,48,.55);backdrop-filter:blur(3px);padding:20px}
+.modal-layer.show{display:flex}
+.summary{width:min(400px,94vw);background:#fff;border-radius:14px;padding:26px 24px 22px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:fadeUp .28s ease}
+.summary .ok{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:26px;font-weight:700;border:1px solid var(--green-line)}
+.summary h2{font-size:18px}
+.summary>p{font-size:11.5px;color:var(--muted);margin-top:6px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
+.summary-grid div{background:#F7F9FC;border-radius:8px;padding:11px 12px;text-align:left}
+.summary-grid span{display:block;font-size:10px;color:var(--muted)}
+.summary-grid b{display:block;font-size:16px;margin-top:3px;font-variant-numeric:tabular-nums}
+.summary-grid b.green{color:var(--green);font-size:13px}
+.summary-note{font-size:10.5px;color:var(--faint);line-height:1.7;margin-bottom:16px}
+
+/* ---------- toast ---------- */
+.toast-wrap{position:fixed;left:24px;top:78px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:flex-start}
+.toast{background:#1F2D3D;color:#fff;font-size:12px;padding:9px 15px;border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:toastIn .2s ease}
+.toast.error{background:#F04A4A}
+.toast.success{background:#0F9F6E}
+.hide{display:none !important}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes ringPulse{0%{transform:scale(.82);opacity:.75}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+@keyframes acceptPulse{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.26),0 0 0 0 rgba(23,185,120,.42)}50%{box-shadow:0 10px 28px rgba(0,0,0,.26),0 0 0 16px rgba(23,185,120,0)}}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(62,230,168,.5)}70%{box-shadow:0 0 0 8px rgba(62,230,168,0)}100%{box-shadow:0 0 0 0 rgba(62,230,168,0)}}
+@keyframes wave{0%,100%{transform:scaleY(.55);opacity:.5}50%{transform:scaleY(1);opacity:.95}}
+@keyframes dot{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+@media(max-width:1000px){
+  .stats{grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{padding:11px 12px}
+  .stat-label{font-size:10px}
+  .stat-value{font-size:20px;margin-top:3px}
+  .stat-foot{display:none}
+  .stat-ico{width:26px;height:26px;right:9px;top:9px}
+  .stat-ico .ic{width:15px;height:15px}
+  .content-grid{grid-template-columns:1fr;grid-template-areas:"question" "queue" "recent"}
+  .inbox-layout{grid-template-columns:230px minmax(0,1fr);height:calc(100vh - 240px);min-height:500px}
+  .work-layout{grid-template-columns:1fr;height:auto;min-height:0}
+  .stage{min-height:320px}
+  .ai-work{min-height:460px;max-height:62vh}
+  .video-local{width:120px;height:82px;top:84px;right:14px}
+  .video-question-card{width:min(420px,60vw)}
+  .video-status{display:none}
+  .video-topbar{gap:10px;padding:0 16px}
+  .incall-main{grid-template-columns:1fr;align-content:center;overflow:auto}
+  .chat{display:none;height:46vh;position:fixed;left:14px;right:14px;bottom:104px;z-index:5}
+  .incall.chat-open .chat{display:flex}
+  .chat-toggle{display:inline-flex}
+  .caller-zone{padding-top:6px}
+}
+@media(max-width:760px){
+  .inbox-layout{grid-template-columns:1fr;height:auto;min-height:0}
+  .inbox{max-height:300px}
+  .conversation{min-height:440px;height:auto}
+  .call-split{flex-direction:column}
+  .call-video-pane{flex:1;min-height:0}
+  .call-qa-pane{width:100%;height:46%;border-left:none;border-top:1px solid rgba(255,255,255,.12)}
+}
+@media(max-width:720px){
+  .sidebar{display:none}
+  .topbar{padding:0 14px}
+  .teacher{display:none}
+}
+@media(max-width:620px){
+  .topbar{height:58px}
+  .crumb span{display:none}
+  .page{padding:18px 14px 50px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:13px 14px}
+  .stat-value{font-size:22px}
+  .ring-actions{gap:46px}
+  .incall{padding:0 14px 16px}
+  .incall-controls{gap:26px}
+  .ctrl{width:50px;height:50px}
+  .call-question p{max-height:74px}
+  .mini-call{left:14px;right:14px;top:70px;min-width:0;max-width:none}
+  .ring-video{height:160px}
+  .video-local{width:100px;height:70px;top:72px;right:12px}
+  .video-question-card{left:12px;right:12px;bottom:94px;width:auto}
+  .video-question-card p{max-height:52px}
+  .video-controls{gap:18px;padding:8px 14px;bottom:16px}
+  .video-controls .ctrl{width:44px;height:44px}
+  .video-topbar{padding:0 14px;height:66px}
+  .video-status{display:none}
+  .incall-timer{font-size:16px}
+}
+</style>
+<style>
+/* =========================================================
+   原型 PRD 标注面板（两个原型页面共用）
+   ========================================================= */
+.prd-entry{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
+  border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+  color:#fff;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.prd-entry:hover{background:rgba(255,255,255,.22)}
+.prd-entry .ic{width:15px;height:15px}
+.prd-layer{
+  position:fixed;inset:0;z-index:400;display:none;background:rgba(10,22,38,.46);
+  backdrop-filter:blur(2px);
+}
+.prd-layer.show{display:block}
+.prd-panel{
+  position:absolute;right:0;top:0;bottom:0;width:min(700px,96vw);background:#fff;
+  display:flex;flex-direction:column;box-shadow:-22px 0 70px rgba(0,0,0,.28);
+  animation:prdSlide .24s ease;
+}
+@keyframes prdSlide{from{transform:translateX(28px);opacity:.5}to{transform:none;opacity:1}}
+.prd-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:17px 20px;border-bottom:1px solid var(--line-soft);flex:none;
+}
+.prd-title{font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.prd-title .prd-badge{
+  display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;
+  background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);
+  font-size:10px;font-weight:600;letter-spacing:.4px;
+}
+.prd-sub{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.prd-close{
+  width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--muted);
+  border:none;background:none;cursor:pointer;flex:none;
+}
+.prd-close:hover{background:var(--line-soft);color:var(--ink)}
+.prd-toolbar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 18px;
+  border-bottom:1px solid var(--line-soft);background:#FAFBFC;flex:none;
+}
+.prd-select{
+  height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;
+  font-size:11.5px;color:var(--ink);background:#fff;outline:none;max-width:260px;
+}
+.prd-select:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(51,122,183,.1)}
+.prd-tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px;margin-left:auto}
+.prd-tab{
+  height:26px;padding:0 12px;border-radius:4px;font-size:11px;color:var(--sub);
+  border:none;background:none;cursor:pointer;
+}
+.prd-tab.on{background:var(--brand);color:#fff;font-weight:600}
+.prd-body{flex:1;min-height:0;position:relative;overflow:hidden}
+.prd-preview{
+  position:absolute;inset:0;overflow:auto;padding:20px 22px 30px;
+  font-size:12px;line-height:1.8;color:var(--sub);
+}
+.prd-preview h1{font-size:19px;color:var(--ink);margin:2px 0 12px;line-height:1.4}
+.prd-preview h2{font-size:15px;color:var(--ink);margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line-soft)}
+.prd-preview h3{font-size:13px;color:var(--ink);margin:16px 0 6px}
+.prd-preview h4{font-size:12px;color:var(--ink);margin:13px 0 5px}
+.prd-preview p{margin:7px 0}
+.prd-preview ul,.prd-preview ol{margin:7px 0 10px 20px}
+.prd-preview li{margin:3px 0}
+.prd-preview strong{color:var(--ink)}
+.prd-preview code{background:#F4F6F9;border:1px solid var(--line-soft);border-radius:3px;padding:0 4px;font-size:11px}
+.prd-preview blockquote{
+  margin:9px 0;padding:8px 11px;border-left:3px solid var(--brand-line);
+  background:#F7FAFD;color:var(--sub);border-radius:0 4px 4px 0;
+}
+.prd-preview hr{border:none;border-top:1px solid var(--line-soft);margin:16px 0}
+.prd-table{width:100%;border-collapse:collapse;margin:9px 0 13px;font-size:11.5px}
+.prd-table th{background:#F5F8FB;color:var(--sub);font-weight:600;text-align:left;padding:7px 9px;border:1px solid var(--line)}
+.prd-table td{padding:7px 9px;border:1px solid var(--line-soft);vertical-align:top}
+.prd-table tr:nth-child(even) td{background:#FCFDFE}
+.prd-editor{
+  position:absolute;inset:0;width:100%;height:100%;resize:none;border:none;outline:none;
+  padding:18px 20px 30px;font-family:Consolas,"Courier New",monospace;font-size:12px;
+  line-height:1.75;color:#2B3A4A;background:#FBFCFD;display:none;
+}
+.prd-editor.show{display:block}
+.prd-foot{
+  display:flex;align-items:center;gap:8px;padding:11px 18px;border-top:1px solid var(--line-soft);
+  background:#fff;flex:none;flex-wrap:wrap;
+}
+.prd-status{font-size:10.5px;color:var(--muted);margin-right:auto}
+.prd-status.custom{color:var(--brand)}
+.prd-status.dirty{color:#E6A23C}
+.prd-btn{
+  height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:#fff;
+  color:var(--sub);font-size:12px;cursor:pointer;transition:.15s;
+}
+.prd-btn:hover{border-color:var(--brand-line);color:var(--brand)}
+.prd-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.prd-btn.primary:hover{background:var(--brand);border-color:var(--brand);color:#fff;filter:brightness(.94)}
+@media(max-width:900px){
+  .prd-entry,.prd-top-btn{font-size:0;padding:0 10px;justify-content:center}
+  .prd-entry .ic,.prd-top-btn .ic{width:16px;height:16px}
+}
+@media(max-width:640px){
+  .prd-panel{width:100%}
+  .prd-toolbar{gap:7px}
+  .prd-select{max-width:none;flex:1}
+  .prd-tabs{margin-left:0}
+}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67M5.32 9.69A19.5 19.5 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="2" y1="2" x2="22" y2="22"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-minimize" viewBox="0 0 24 24"><polyline points="8 3 8 8 3 8"/><polyline points="16 21 16 16 21 16"/><line x1="3" y1="8" x2="9" y2="2"/><line x1="21" y1="16" x2="15" y2="22"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-video-off" viewBox="0 0 24 24"><path d="M10.66 6H16a2 2 0 0 1 2 2v2l4-2v8l-4-2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1.34"/><line x1="2" y1="2" x2="22" y2="22"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="logo">昭</div>
+      <div><b>教务平台</b><span>教师工作台</span></div>
+    </div>
+    <nav class="side-nav">
+      <div class="side-group">
+        <div class="side-group-title">1对1服务</div>
+        <div class="side-item active" data-view="workbench" onclick="showView('workbench')">
+          <svg class="ic"><use href="#i-grid"/></svg>
+          答疑工作台
+          <span class="side-badge" id="sideBadge" style="background:var(--green)">IM</span>
+        </div>
+        <div class="side-item" data-view="records" onclick="showView('records')">
+          <svg class="ic"><use href="#i-file"/></svg>
+          服务记录
+          <span class="side-badge" id="recordBadge" style="background:#E6A23C">2</span>
+        </div>
+      </div>
+      <div class="side-group">
+        <div class="side-group-title">服务管理</div>
+        <div class="side-item" onclick="toast('演示版暂未开放学员评价')">
+          <svg class="ic"><use href="#i-star"/></svg>学员评价
+        </div>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <span class="avatar sm" style="background:#4E7CFF">李</span>
+      <div><b>李老师</b><span><i class="live-dot"></i>在线 · 可接待</span></div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb"><span>1对1服务</span><i>/</i><b id="crumbTitle">答疑工作台</b></div>
+      <div class="top-actions">
+        <button class="btn ghost prd-top-btn" onclick="openPrdPanel()" title="查看当前页面 PRD 标注">
+          <svg class="ic" style="width:15px;height:15px"><use href="#i-book"/></svg> PRD 标注
+        </button>
+        <button class="btn ghost" onclick="resetDemo()">重置演示</button>
+        <button class="btn ghost" id="simulateBtn" onclick="simulateIncoming()">
+          <svg class="ic" style="width:15px;height:15px"><use href="#i-video"/></svg> 模拟视频来电
+        </button>
+        <div class="teacher">
+          <span class="avatar sm" style="background:#4E7CFF">李</span>
+          <div><b>李老师</b><span><i class="live-dot"></i>在线</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" id="workbenchView">
+      <div class="console-head">
+        <div>
+          <div class="console-title">答疑工作台 <span class="im-pill"><i class="live-dot"></i>腾讯云 IM · 已连接</span></div>
+          <p>基于腾讯云 IM 的 1对1 视频答疑；同一时间仅接待一位学员，无待接队列。</p>
+        </div>
+        <div class="console-metrics">
+          <span>今日已接 <b id="metricToday">12</b></span>
+          <span>平均响应 <b id="metricAvg">18s</b></span>
+          <span>在线时长 <b>2h 16m</b></span>
+        </div>
+      </div>
+
+      <div class="work-layout">
+        <section class="card stage" id="stagePanel"></section>
+        <aside class="card ai-work" id="wbAiPanel"></aside>
+      </div>
+    </main>
+
+    <main class="page hide" id="recordsView">
+      <div class="page-head">
+        <div>
+          <h1>服务记录</h1>
+          <p>查看待开始（预约答疑）与已完成的服务记录；待开始记录可直接发起视频通话。</p>
+        </div>
+      </div>
+      <div class="stats record-stats">
+        <div class="stat">
+          <div class="stat-label">待开始</div>
+          <div class="stat-value" id="statPending">2<small>条</small></div>
+          <div class="stat-foot">预约答疑 / 1对1服务</div>
+          <div class="stat-ico amber"><svg class="ic"><use href="#i-clock"/></svg></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">已完成</div>
+          <div class="stat-value" id="statDone">3<small>条</small></div>
+          <div class="stat-foot">答疑 + 1对1 通话</div>
+          <div class="stat-ico green"><svg class="ic"><use href="#i-check"/></svg></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">本周服务</div>
+          <div class="stat-value" id="statWeek">5<small>次</small></div>
+          <div class="stat-foot">待开始 + 已完成</div>
+          <div class="stat-ico"><svg class="ic"><use href="#i-headset"/></svg></div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="field"><label>学员</label><input class="input" id="recordKw" placeholder="姓名 / 手机号" style="width:150px"></div>
+        <div class="field"><label>状态</label><select class="select" id="recordStatus" style="width:130px"></select></div>
+        <div class="filter-actions">
+          <button class="btn primary" onclick="queryRecords()">查询</button>
+          <button class="btn" onclick="resetRecords()">重置</button>
+        </div>
+      </div>
+      <section class="card">
+        <div class="card-head">
+          <div><h3>服务记录</h3><p>按服务时间倒序</p></div>
+          <span class="count-pill" id="recordCount">0</span>
+        </div>
+        <div class="table-scroll">
+          <table class="records-table">
+            <thead><tr>
+              <th>学员</th><th>状态</th><th>服务类型</th><th>商品 / 规格</th><th>所在班级</th><th>学员问题</th><th>服务时间</th><th>时长</th><th>操作</th>
+            </tr></thead>
+            <tbody id="recordList"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 来电 / 通话层 -->
+<div class="call-layer" id="callLayer">
+  <div class="call-decor d1"></div>
+  <div class="call-decor d2"></div>
+
+  <div class="ringing video-ring" id="ringingPanel">
+    <button class="call-minimize" onclick="minimizeCall()"><svg class="ic"><use href="#i-minimize"/></svg> 最小化</button>
+    <div class="call-kicker"><span class="ring-dot"></span> <span id="ringKicker">腾讯云 IM · 视频通话邀请</span></div>
+    <div class="ring-video">
+      <span class="avatar xl" id="ringAvatar">戴</span>
+      <div class="ring-video-tag"><i class="live-dot"></i>视频邀请</div>
+      <div class="ring-self"><span class="avatar sm">李</span><span>我</span></div>
+    </div>
+    <h2 id="ringName">戴**</h2>
+    <div class="ring-meta"><span id="ringPhone">138 6850 6721</span><span class="sep">·</span><span id="ringProduct">答疑 · 中级讲师</span></div>
+    <div class="ring-topic"><span>咨询问题</span><b id="ringTopic">二尖瓣狭窄的杂音特点</b></div>
+    <div class="ring-wait" id="ringWait">已等待 12 秒</div>
+    <div class="ring-actions">
+      <div class="call-action">
+        <button class="call-btn decline" onclick="declineCall()" title="拒接"><svg class="ic"><use href="#i-phone-off"/></svg></button>
+        <span>拒接</span>
+      </div>
+      <div class="call-action">
+        <button class="call-btn accept" onclick="acceptCall()" title="接听视频"><svg class="ic"><use href="#i-video"/></svg></button>
+        <span>接听视频</span>
+      </div>
+    </div>
+    <div class="ring-hint">接听后开启视频画面 · 同一时间仅接待一位学员</div>
+  </div>
+
+  <div class="incall video-incall hide" id="incallPanel">
+    <div class="call-split">
+      <div class="call-video-pane">
+        <div class="video-stage">
+          <div class="video-remote">
+            <span class="avatar xl" id="callAvatar">戴</span>
+            <div class="remote-label"><i class="live-dot"></i>学员视频</div>
+          </div>
+          <div class="video-local" id="localVideo">
+            <span class="avatar sm" id="localAvatar">李</span>
+            <span id="localLabel">我</span>
+          </div>
+          <div class="video-topbar">
+            <div class="video-person">
+              <div><b id="callName">戴**</b><span class="video-call-meta"><span id="callPhone">138 6850 6721</span><span class="sep">·</span><span id="callProduct">答疑 · 中级讲师</span></span></div>
+            </div>
+            <div class="video-status"><i class="live-dot"></i>视频通话中</div>
+            <div class="incall-timer" id="callTimer">00:00</div>
+            <button class="call-minimize inline" onclick="minimizeCall()"><svg class="ic"><use href="#i-minimize"/></svg> 最小化</button>
+          </div>
+          <div class="video-controls">
+            <div class="ctrl-item">
+              <button class="ctrl" id="muteBtn" onclick="toggleMute()" title="静音"><svg class="ic"><use href="#i-mic"/></svg></button>
+              <span id="muteLabel">静音</span>
+            </div>
+            <div class="ctrl-item">
+              <button class="ctrl active" id="cameraBtn" onclick="toggleCamera()" title="摄像头"><svg class="ic"><use href="#i-video"/></svg></button>
+              <span id="cameraLabel">摄像头</span>
+            </div>
+            <div class="ctrl-item">
+              <button class="ctrl" onclick="switchCamera()" title="切换摄像头"><svg class="ic"><use href="#i-switch"/></svg></button>
+              <span>切换</span>
+            </div>
+            <div class="ctrl-item">
+              <button class="ctrl end" onclick="endCall()" title="结束通话"><svg class="ic"><use href="#i-phone-off"/></svg></button>
+              <span>结束</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="call-qa-pane" id="callQaPanel"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- 服务记录详情 -->
+<div class="modal-layer" id="recordLayer">
+  <div class="record-modal" id="recordModal"></div>
+</div>
+
+<!-- 结束弹窗 -->
+<div class="modal-layer" id="summaryLayer">
+  <div class="summary">
+    <div class="ok">✓</div>
+    <h2>视频通话已结束</h2>
+    <p id="summarySub">戴** · 答疑 · 中级讲师</p>
+    <div class="summary-grid">
+      <div><span>视频时长</span><b id="summaryDuration">00:00</b></div>
+      <div><span>服务记录</span><b class="green">已生成</b></div>
+    </div>
+    <p class="summary-note">已记录本次视频答疑，可在后台「服务记录」中查看。</p>
+    <button class="btn primary full" onclick="closeSummary()">完成</button>
+  </div>
+</div>
+
+<div class="mini-call" id="miniCall">
+  <div class="mini-main" onclick="restoreCall()">
+    <span class="avatar sm" id="miniAvatar">戴</span>
+    <div class="mini-info"><b id="miniName">戴**</b><span id="miniMeta">来电中 · 已等待 12 秒</span></div>
+    <span class="mini-timer" id="miniTimer">00:00</span>
+  </div>
+  <div class="mini-actions" id="miniActions"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ---------- 演示数据 ---------- */
+const STUDENTS = [
+  {
+    id:'s1', service:'instant', serviceLabel:'答疑', name:'戴**', initial:'戴', color:'#4E7CFF',
+    phone:'138 6850 6721', qa:'中级讲师', product:'答疑 · 中级讲师',
+    topic:'二尖瓣狭窄的杂音特点',
+    question:'老师您好，二尖瓣狭窄的杂音特点是什么？为什么是舒张期隆隆样？和二尖瓣关闭不全的杂音怎么区分？',
+    detail:'临床执业医师 · 内科学', wait:12,
+    aiAnswer:'1. 杂音性质：心尖区舒张中晚期低调、隆隆样、递增型杂音，左侧卧位更明显。\n2. 产生机制：舒张期左心房到左心室血流加速，经过狭窄瓣口形成湍流。\n3. 伴随体征：第一心音亢进、开瓣音，肺动脉瓣区第二心音可亢进。\n4. 鉴别：二尖瓣关闭不全为心尖区收缩期吹风样杂音；Austin Flint 杂音虽也为舒张期，但无开瓣音。\n5. 建议结合超声心动图评估瓣口面积与跨瓣压差。'
+  },
+  {
+    id:'s2', service:'instant', serviceLabel:'答疑', name:'唐**', initial:'唐', color:'#00A870',
+    phone:'159 8654 3382', qa:'高级讲师', product:'答疑 · 高级讲师',
+    topic:'心电图 ST 段抬高的判读',
+    question:'老师，心电图 ST 段抬高一定是心梗吗？还有哪些常见情况会导致 ST 段抬高？判读时优先看什么？',
+    detail:'呼吸健康万医行 · 呼吸内科学', wait:28,
+    aiAnswer:'1. ST 段抬高不一定都是心梗，需要结合症状、导联分布、动态演变和心肌标志物。\n2. 常见非心梗原因：早期复极、急性心包炎（广泛抬高）、室壁瘤、左束支传导阻滞、Brugada 综合征、肺栓塞等。\n3. 心梗特征：相邻导联抬高、对应导联镜像压低、动态变化，肌钙蛋白升高。\n4. 判读顺序：先看导联定位与镜像改变，再看 ST 段形态与动态变化，最后结合床旁超声和化验。'
+  },
+  {
+    id:'s3', service:'instant', serviceLabel:'答疑', name:'高**', initial:'高', color:'#A66BFF',
+    phone:'187 1405 4945', qa:'中级讲师', product:'答疑 · 中级讲师',
+    topic:'慢阻肺分级与用药方案',
+    question:'老师，慢阻肺 GOLD 分级到底怎么分？稳定期用药应该怎么选？什么时候需要加吸入激素？',
+    detail:'临床执业医师 · 内科学', wait:41,
+    aiAnswer:'1. GOLD 分级按 FEV1 占预计值百分比：GOLD1 ≥80%，GOLD2 50–79%，GOLD3 30–49%，GOLD4 <30%。\n2. 分组还需结合症状（mMRC/CAT）和急性加重史进行 ABE 评估。\n3. 稳定期以吸入支气管扩张剂为基础；高频急性加重或嗜酸粒细胞升高可考虑加用吸入激素。\n4. 同时强调戒烟、疫苗接种、肺康复和长期随访。'
+  },
+  {
+    id:'s4', service:'oneonone', serviceLabel:'1对1服务', name:'孙**', initial:'孙', color:'#C45B8E',
+    phone:'137 1280 2290', qa:'李老师', product:'李老师 · 1对1服务 · 20课时',
+    topic:'心血管系统复习规划',
+    question:'老师，我心血管系统这块复习一直没有头绪，知识点太散了。想请你帮我梳理一下重点、复习顺序和每天的安排。',
+    detail:'临床执业医师 · 内科学 · 已购 20 课时', wait:16,
+    aiAnswer:'1. 先建立框架：心力衰竭—高血压—冠心病—心律失常—瓣膜病—心肌病。\n2. 每个疾病按「定义—病因—临床表现—检查—治疗」五步整理笔记。\n3. 重点突破心电图、超声心动图和常用药物禁忌。\n4. 复习顺序建议：先心电图与心衰，再冠心病与心律失常，最后瓣膜病与心肌病；配合真题按系统刷题。\n5. 每天安排：30 分钟框架回顾 + 60 分钟专题 + 30 分钟真题复盘。'
+  },
+  {
+    id:'s5', service:'oneonone', serviceLabel:'1对1服务', name:'周**', initial:'周', color:'#6B7CFF',
+    phone:'151 8731 7764', qa:'李老师', product:'李老师 · 1对1服务 · 10课时',
+    topic:'产科病例分析得分点',
+    question:'老师，产科病例分析题我总是抓不住得分点，写着写着就乱了。病例题应该按什么结构答？哪些是必须写到的关键词？',
+    detail:'临床执业医师 · 妇产科学 · 已购 10 课时', wait:35,
+    aiAnswer:'1. 先抓「主诉 + 孕周 + 关键体征」，快速判断是产科急症还是常见并发症。\n2. 答题结构：诊断—诊断依据—鉴别诊断—处理原则—下一步检查。\n3. 产科题要体现孕周与胎儿情况，处理原则中突出母胎安全优先级。\n4. 高频得分点：产后出血、子痫前期、胎盘早剥、前置胎盘的识别与处理。\n5. 最后用 1–2 句话总结处理顺序，避免遗漏关键步骤。'
+  }
+];
+/* 学员所在班级（班级名称 + 班主任） */
+const CLASS_INFO = {
+  s1: { className: '2026 临床执业医师全程班', classTeacher: '王老师' },
+  s2: { className: '2026 呼吸健康万医行专项班', classTeacher: '赵老师' },
+  s3: { className: '2026 临床执业医师全程班', classTeacher: '王老师' },
+  s4: { className: '2026 临床执业医师 VIP 通关班', classTeacher: '王老师' },
+  s5: { className: '2026 临床执业医师妇产专项班', classTeacher: '周老师' }
+};
+STUDENTS.forEach(s => Object.assign(s, CLASS_INFO[s.id] || { className: '—', classTeacher: '—' }));
+
+const RECENT_BASE = [
+  { name:'唐**', initial:'唐', color:'#00A870', service:'答疑 · 高级讲师', dur:'08:12', time:'今天 10:24' },
+  { name:'孙**', initial:'孙', color:'#C45B8E', service:'1对1服务 · 李老师', dur:'42:16', time:'今天 09:30' },
+  { name:'高**', initial:'高', color:'#A66BFF', service:'答疑 · 中级讲师', dur:'05:36', time:'今天 09:58' }
+];
+const RECORDS_BASE = [
+  {
+    id:'rec1', status:'pending', name:'郑**', initial:'郑', color:'#3F9C6D', phone:'136 1120 6632',
+    service:'instant', serviceLabel:'预约答疑', qa:'中级讲师', product:'预约答疑 · 中级讲师',
+    topic:'抗菌药物选择的病例题', time:'今天 19:00', duration:'—',
+    question:'老师，社区获得性肺炎的抗菌药物应该怎么选？病例题里提到患者有基础肝病，用药需要注意什么？',
+    detail:'临床执业医师 · 药理学',
+    aiAnswer:'1. 先判断病情严重程度与感染部位，社区获得性肺炎常见病原为肺炎链球菌、支原体等。\n2. 门诊轻症可选用阿莫西林、多西环素或大环内酯类；重症需覆盖非典型病原体。\n3. 有基础肝病时避免或减量使用肝毒性药物，注意大环内酯类与喹诺酮类的肝损伤风险。\n4. 答题时写出「评估—选药—剂量调整—监测」四步。'
+  },
+  {
+    id:'rec2', status:'pending', name:'冯**', initial:'冯', color:'#E37318', phone:'133 9087 5521',
+    service:'oneonone', serviceLabel:'1对1服务', qa:'李老师', product:'李老师 · 1对1服务 · 10课时',
+    topic:'呼吸系统病例分析', time:'明天 10:30', duration:'—',
+    question:'老师，呼吸系统病例分析题我总是抓不住关键信息，想问病例题应该先看什么、怎么快速判断诊断？',
+    detail:'临床执业医师 · 呼吸内科学',
+    aiAnswer:'1. 先看主诉和病程，抓住咳嗽、咳痰、咯血、呼吸困难等核心症状。\n2. 再结合既往史、吸烟史和体征，快速缩小诊断范围。\n3. 病例题按「诊断—依据—鉴别—处理」组织答案。\n4. 呼吸系统高频考点包括肺炎、慢阻肺、哮喘、肺结核和肺癌。'
+  },
+  {
+    id:'rec3', status:'done', name:'戴**', initial:'戴', color:'#4E7CFF', phone:'138 6850 6721',
+    service:'instant', serviceLabel:'答疑', qa:'中级讲师', product:'答疑 · 中级讲师',
+    topic:'二尖瓣狭窄的杂音特点', time:'今天 10:20', duration:'12:05',
+    question:'老师您好，二尖瓣狭窄的杂音特点是什么？为什么是舒张期隆隆样？和二尖瓣关闭不全的杂音怎么区分？',
+    detail:'临床执业医师 · 内科学', aiAnswer:''
+  },
+  {
+    id:'rec4', status:'done', name:'唐**', initial:'唐', color:'#00A870', phone:'159 8654 3382',
+    service:'instant', serviceLabel:'答疑', qa:'高级讲师', product:'答疑 · 高级讲师',
+    topic:'心电图 ST 段抬高的判读', time:'今天 09:58', duration:'08:12',
+    question:'老师，心电图 ST 段抬高一定是心梗吗？还有哪些常见情况会导致 ST 段抬高？判读时优先看什么？',
+    detail:'呼吸健康万医行 · 呼吸内科学', aiAnswer:''
+  },
+  {
+    id:'rec5', status:'done', name:'孙**', initial:'孙', color:'#C45B8E', phone:'137 1280 2290',
+    service:'oneonone', serviceLabel:'1对1服务', qa:'李老师', product:'李老师 · 1对1服务 · 20课时',
+    topic:'心血管系统复习规划', time:'今天 09:30', duration:'42:16',
+    question:'老师，我心血管系统这块复习一直没有头绪，知识点太散了。想请你帮我梳理一下重点、复习顺序和每天的安排。',
+    detail:'临床执业医师 · 内科学', aiAnswer:''
+  }
+];
+/* 服务记录里的学员所在班级 */
+const RECORD_CLASS = {
+  rec1: { className: '2026 临床执业医师药学专项班', classTeacher: '刘老师' },
+  rec2: { className: '2026 临床执业医师呼吸专项班', classTeacher: '赵老师' },
+  rec3: { className: '2026 临床执业医师全程班', classTeacher: '王老师' },
+  rec4: { className: '2026 呼吸健康万医行专项班', classTeacher: '赵老师' },
+  rec5: { className: '2026 临床执业医师 VIP 通关班', classTeacher: '王老师' }
+};
+RECORDS_BASE.forEach(r => Object.assign(r, RECORD_CLASS[r.id] || { className: '—', classTeacher: '—' }));
+/* 演示：第一条待开始记录设为 3 分钟后，便于验证「开始前 5 分钟」可操作窗口 */
+function seedRecords() {
+  const list = RECORDS_BASE.map(r => ({ ...r }));
+  const firstPending = list.find(r => r.status === 'pending');
+  if (firstPending) {
+    const now = new Date();
+    const d = new Date(now.getTime() + 3 * 60000);
+    const p = n => String(n).padStart(2, '0');
+    const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
+    firstPending.time = d.getDate() === now.getDate()
+      ? `今天 ${hm}`
+      : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${hm}`;
+  }
+  return list;
+}
+const AI_QUICK = ['再举一个临床例子', '用表格总结', '出 2 道相关真题', '从机制再讲一遍'];
+
+/* 腾讯云 IM 接入占位
+   实际项目：@tencentcloud/chat 登录 + TUICallKit 视频通话
+   - TUIKit.login({ userID, userSig })
+   - TUICallKit.on('onCallReceived', inviter => openCall(...))
+   - TUICallKit.accept() / reject() / hangup()
+   演示页面用下方模拟对象代替真实 SDK 事件。 */
+const TIM = { ready: true, userID: 'teacher_li', sdkAppID: '1400000000', callKit: 'TUICallKit' };
+
+let recent = RECENT_BASE.map(r => ({ ...r }));
+let records = seedRecords();
+let todayAccepted = 12;
+let current = null;
+let lastStudent = null;
+let nextStudentIndex = 0;
+let phase = 'idle';
+let view = 'workbench';
+let wbAi = { id: null, thread: [], thinking: false, turn: 0, last: '', seq: 0 };
+let recordFilter = { status: 'all', kw: '' };
+let waited = 0;
+let seconds = 0;
+let waitTimer = null;
+let callTimer = null;
+let muted = false;
+let cameraOn = true;
+let callMinimized = false;
+
+const $ = id => document.getElementById(id);
+const fmt = n => String(n).padStart(2, '0');
+const duration = () => fmt(Math.floor(seconds / 60)) + ':' + fmt(seconds % 60);
+const iconUse = name => `<svg class="ic"><use href="#i-${name}"/></svg>`;
+const serviceClass = s => s.service === 'oneonone' ? 'red' : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function showView(v) {
+  if ((phase === 'ringing' || phase === 'incall') && !callMinimized) return toast('请先最小化或结束当前通话再切换页面', 'error');
+  view = v;
+  document.querySelectorAll('.side-item[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === v));
+  $('workbenchView').classList.toggle('hide', v !== 'workbench');
+  $('recordsView').classList.toggle('hide', v !== 'records');
+  $('crumbTitle').textContent = v === 'workbench' ? '答疑工作台' : '服务记录';
+  $('simulateBtn').style.display = v === 'workbench' ? '' : 'none';
+  window.scrollTo(0, 0);
+  if (v === 'records') renderRecords();
+  else renderAll();
+}
+
+/* ---------- 工作台 · 单会话 + AI ---------- */
+function recordAsStudent(r) {
+  return {
+    id: r.id, recordId: r.id, service: r.service, serviceLabel: r.serviceLabel,
+    name: r.name, initial: r.initial, color: r.color, phone: r.phone, qa: r.qa,
+    product: r.product, topic: r.topic, question: r.question, detail: r.detail,
+    className: r.className, classTeacher: r.classTeacher,
+    time: r.time, wait: 0, aiAnswer: r.aiAnswer
+  };
+}
+function sessionStudent() {
+  return (phase === 'ringing' || phase === 'incall') ? current : lastStudent;
+}
+function renderAll() {
+  renderStage();
+  renderWbAi();
+  renderCallQa();
+  updateMetrics();
+}
+function updateMetrics() {
+  const pending = records.filter(r => r.status === 'pending').length;
+  if ($('metricToday')) $('metricToday').textContent = todayAccepted;
+  if ($('metricAvg')) $('metricAvg').textContent = '18s';
+  if ($('recordBadge')) $('recordBadge').textContent = pending;
+  if ($('pendingHint')) $('pendingHint').textContent = pending;
+}
+function renderStage() {
+  const panel = $('stagePanel');
+  if (!panel) return;
+  if (current && (phase === 'ringing' || phase === 'incall')) {
+    panel.innerHTML = `<div class="stage-idle">
+      <div class="stage-video-icon">${iconUse('video')}</div>
+      <h2>${phase === 'ringing' ? '学员视频邀请中' : '视频通话进行中'}</h2>
+      <p>${esc(current.name)} · ${esc(current.serviceLabel)} · ${phase === 'ringing' ? '等待接听' : '通话已接通'}</p>
+      <div class="stage-actions"><button class="btn primary" onclick="restoreCall()">${iconUse('expand')} 返回通话</button></div>
+      <div class="im-readiness"><i class="live-dot"></i>腾讯云 IM 已登录 · TUICallKit 就绪</div>
+    </div>`;
+    return;
+  }
+  const last = lastStudent;
+  panel.innerHTML = `<div class="stage-idle">
+    <div class="stage-video-icon">${iconUse('video')}</div>
+    <h2>等待学员视频连线</h2>
+    <p>基于腾讯云 IM，学员发起视频通话后会在这里弹出邀请；同一时间仅接待一位学员，结束后才会收到下一位学员的连线。</p>
+    <div class="stage-actions">
+      <button class="btn primary" onclick="simulateIncoming()">${iconUse('video')} 模拟学员视频来电</button>
+      ${last ? `<button class="btn" onclick="showView('records')">${iconUse('file')} 查看服务记录</button>` : ''}
+    </div>
+    ${last ? `<div class="last-session"><span class="avatar sm" style="background:${last.color}">${last.initial}</span><div class="ls-main"><b>最近会话：${esc(last.name)}</b><span>${esc(last.serviceLabel)} · ${esc(last.topic)}</span></div><span class="tag green">已结束</span></div>` : ''}
+    <div class="im-readiness"><i class="live-dot"></i>腾讯云 IM 已登录 · TUICallKit 就绪</div>
+  </div>`;
+}
+function ensureWbAi(student) {
+  if (!student) {
+    wbAi = { id: null, thread: [], thinking: false, turn: 0, last: '', seq: wbAi.seq + 1 };
+    return;
+  }
+  if (wbAi.id !== student.id) {
+    wbAi = {
+      id: student.id,
+      thread: [{ role:'ai', text: student.aiAnswer || '暂无 AI 参考答案' }],
+      thinking: false,
+      turn: 0,
+      last: student.aiAnswer || '',
+      seq: wbAi.seq + 1
+    };
+  }
+}
+function renderWbAi(scrollBottom = false) {
+  const panel = $('wbAiPanel');
+  if (!panel) return;
+  const student = sessionStudent();
+  ensureWbAi(student);
+  if (!student) {
+    panel.innerHTML = `<div class="ai-work-head"><div class="ai-work-title"><span class="ai-badge">AI</span>答疑助手<span class="faint">腾讯云 IM 会话</span></div></div>
+      <div class="ai-empty"><div><div class="stage-video-icon">${iconUse('sparkles')}</div>学员发起视频连线后<br>可在这里查看问题并使用 AI 答疑</div></div>`;
+    return;
+  }
+  const thread = wbAi.thread.map(m => `<div class="ai-msg ${m.role === 'me' ? 'me' : 'ai'}">${esc(m.text)}</div>`).join('')
+    + (wbAi.thinking ? '<div class="ai-msg ai typing"><span class="typing-dots"><i></i><i></i><i></i></span>AI 正在思考…</div>' : '');
+  panel.innerHTML = `
+    <div class="ai-work-head">
+      <div class="ai-work-title"><span class="ai-badge">AI</span>答疑助手<span class="faint">腾讯云 IM 会话</span></div>
+      <span class="tag ${student.serviceLabel === '预约答疑' ? 'amber' : serviceClass(student)}">${esc(student.serviceLabel)}</span>
+    </div>
+    <div class="ai-work-body" id="wbAiBody">
+      <div class="wb-q-card">
+        <div class="wb-q-head"><span>${esc(student.name)} · 学员问题</span><span class="faint">${phase === 'idle' ? '最近会话' : '当前会话'}</span></div>
+        <div class="wb-q-text">${esc(student.question)}</div>
+      </div>
+      <div class="wb-ai-title"><span class="ai-badge">AI</span> 答疑助手<span class="faint">可继续追问</span></div>
+      <div class="ai-thread">${thread}</div>
+    </div>
+    <div class="ai-work-compose">
+      <div class="ai-quick">${AI_QUICK.map(t => `<button onclick="quickWbAi('${t}')">${t}</button>`).join('')}</div>
+      <div class="conv-input-row">
+        <input id="wbAiInput" placeholder="继续追问 AI，例如：再举一个临床例子" onkeydown="if(event.key==='Enter')sendWbAi()">
+        <button class="btn primary" onclick="sendWbAi()">发送</button>
+      </div>
+      <div class="conv-ai-note">AI 答案仅供老师参考；与学员沟通请使用视频通话。</div>
+    </div>`;
+  const body = $('wbAiBody');
+  if (body) body.scrollTop = scrollBottom ? body.scrollHeight : 0;
+}
+function renderCallQa(scrollBottom = false) {
+  const panel = $('callQaPanel');
+  if (!panel) return;
+  const student = current;
+  if (!student) { panel.innerHTML = ''; return; }
+  ensureWbAi(student);
+  const thread = wbAi.thread.map(m => `<div class="ai-msg ${m.role === 'me' ? 'me' : 'ai'}">${esc(m.text)}</div>`).join('')
+    + (wbAi.thinking ? '<div class="ai-msg ai typing"><span class="typing-dots"><i></i><i></i><i></i></span>AI 正在思考…</div>' : '');
+  panel.innerHTML = `
+    <div class="call-qa-head">
+      <div>
+        <div class="call-qa-title"><span class="ai-badge">AI</span> 答疑资料</div>
+        <div class="call-qa-sub">${esc(student.name)} · ${esc(student.serviceLabel)} · 搜索知识点或继续追问</div>
+      </div>
+      <button class="call-qa-prd" onclick="openPrdPanel()" title="查看视频通话 PRD">PRD</button>
+    </div>
+    <div class="call-qa-body" id="callQaBody">
+      <div class="wb-q-card">
+        <div class="wb-q-head"><span>学员问题</span><span class="faint">${esc(student.topic)}</span></div>
+        <div class="wb-q-text">${esc(student.question)}</div>
+      </div>
+      <div class="ai-thread">${thread}</div>
+    </div>
+    <div class="call-qa-compose">
+      <div class="ai-quick">${AI_QUICK.map(t => `<button onclick="quickCallAi('${t}')">${t}</button>`).join('')}</div>
+      <div class="conv-input-row">
+        <input id="callAiInput" placeholder="搜索知识点 / 继续追问 AI" onkeydown="if(event.key==='Enter')sendCallAi()">
+        <button class="btn primary" onclick="sendCallAi()">发送</button>
+      </div>
+      <div class="conv-ai-note">AI 答案仅供老师参考；视频沟通不影响这边检索。</div>
+    </div>`;
+  const body = $('callQaBody');
+  if (body) body.scrollTop = scrollBottom ? body.scrollHeight : 0;
+}
+function renderAiViews(scroll = true) {
+  renderWbAi(scroll);
+  renderCallQa(scroll);
+}
+function askWbAi(text) {
+  const student = sessionStudent();
+  const value = String(text || '').trim();
+  if (!student || !value || wbAi.thinking) return;
+  wbAi.thread.push({ role:'me', text: value });
+  wbAi.thinking = true;
+  const seq = ++wbAi.seq;
+  renderAiViews(true);
+  setTimeout(() => {
+    if (seq !== wbAi.seq) return;
+    const reply = aiFollowUpText(student, value, wbAi.turn++);
+    wbAi.thinking = false;
+    wbAi.last = reply;
+    wbAi.thread.push({ role:'ai', text: reply });
+    renderAiViews(true);
+  }, 750);
+}
+function sendWbAi() {
+  const input = $('wbAiInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  askWbAi(text);
+}
+function quickWbAi(text) { askWbAi(text); }
+function sendCallAi() {
+  const input = $('callAiInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  askWbAi(text);
+}
+function quickCallAi(text) { askWbAi(text); }
+
+/* ---------- 服务记录 ---------- */
+function recordStatusTag(status) {
+  return status === 'pending' ? '<span class="tag amber">待开始</span>' : '<span class="tag green">已完成</span>';
+}
+function visibleRecords() {
+  const kw = (recordFilter.kw || '').trim();
+  const kwDigits = kw.replace(/\s/g, '');
+  return records.filter(r => {
+    if (recordFilter.status !== 'all' && r.status !== recordFilter.status) return false;
+    if (kw) {
+      const phoneDigits = String(r.phone || '').replace(/\s/g, '');
+      if (!(r.name.includes(kw) || String(r.phone || '').includes(kw) || (kwDigits && phoneDigits.includes(kwDigits)))) return false;
+    }
+    return true;
+  });
+}
+function renderRecords() {
+  const pending = records.filter(r => r.status === 'pending').length;
+  const done = records.filter(r => r.status === 'done').length;
+  $('statPending').innerHTML = pending + '<small>条</small>';
+  $('statDone').innerHTML = done + '<small>条</small>';
+  $('statWeek').innerHTML = records.length + '<small>次</small>';
+  $('recordBadge').textContent = pending;
+  if ($('pendingHint')) $('pendingHint').textContent = pending;
+  if ($('recordStatus')) {
+    $('recordStatus').innerHTML = [
+      { v:'all', label:'全部状态' },
+      { v:'pending', label:'待开始' },
+      { v:'done', label:'已完成' }
+    ].map(o => `<option value="${o.v}" ${recordFilter.status === o.v ? 'selected' : ''}>${o.label}</option>`).join('');
+  }
+  if ($('recordKw')) $('recordKw').value = recordFilter.kw || '';
+  const list = visibleRecords();
+  $('recordCount').textContent = list.length;
+  if (!list.length) {
+    $('recordList').innerHTML = '<tr><td colspan="9"><div class="empty" style="padding:28px 0"><b>暂无匹配的服务记录</b><span>调整学员姓名/手机号或状态后再试</span></div></td></tr>';
+    return;
+  }
+  $('recordList').innerHTML = list.map(r => `
+    <tr>
+      <td><div class="record-person"><span class="avatar sm" style="background:${r.color}">${r.initial}</span><div><b>${esc(r.name)}</b><span>${esc(r.phone)}</span></div></div></td>
+      <td>${recordStatusTag(r.status)}</td>
+      <td><span class="tag ${r.service === 'oneonone' ? 'red' : r.serviceLabel === '预约答疑' ? 'amber' : ''}">${esc(r.serviceLabel)}</span></td>
+      <td><div style="font-size:11.5px">${esc(r.product)}</div></td>
+      <td><div style="font-size:11.5px">${esc(r.className || '—')}</div><div class="faint" style="font-size:10px">班主任：${esc(r.classTeacher || '—')}</div></td>
+      <td class="rec-q"><b>${esc(r.topic)}</b><div>${esc(r.question)}</div></td>
+      <td class="muted">${esc(r.time)}</td>
+      <td>${esc(r.duration)}</td>
+      <td>${r.status === 'pending'
+        ? `<span class="link" onclick="startRecord('${r.id}')">开始视频</span>`
+        : `<span class="link" onclick="openRecordDetail('${r.id}')">查看</span>`}</td>
+    </tr>`).join('');
+}
+function queryRecords() {
+  recordFilter = {
+    status: $('recordStatus') ? $('recordStatus').value : 'all',
+    kw: $('recordKw') ? $('recordKw').value.trim() : ''
+  };
+  renderRecords();
+}
+function resetRecords() {
+  recordFilter = { status: 'all', kw: '' };
+  renderRecords();
+}
+function recordStartTime(r) {
+  const m = String(r.time || '').match(/^(今天|明天|\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const d = new Date();
+  if (m[1] === '明天') d.setDate(d.getDate() + 1);
+  else if (m[1] !== '今天') {
+    const [y, mo, da] = m[1].split('-').map(Number);
+    d.setFullYear(y, mo - 1, da);
+  }
+  d.setHours(Number(m[2]), Number(m[3]), 0, 0);
+  return d;
+}
+function startRecord(id) {
+  const r = records.find(x => x.id === id);
+  if (!r || r.status !== 'pending') return;
+  const start = recordStartTime(r);
+  if (start) {
+    const minutes = Math.ceil((start.getTime() - Date.now()) / 60000);
+    if (minutes > 5) {
+      return toast(`距离「${r.time}」开始还有 ${minutes} 分钟，开始前 5 分钟才能发起视频`, 'error');
+    }
+  }
+  const s = {
+    id:'rec-' + r.id, recordId:r.id, service:r.service, serviceLabel:r.serviceLabel,
+    name:r.name, initial:r.initial, color:r.color, phone:r.phone, qa:r.qa,
+    product:r.product, topic:r.topic, question:r.question, detail:r.detail,
+    className:r.className, classTeacher:r.classTeacher,
+    wait:0, aiAnswer:r.aiAnswer
+  };
+  openCall(s);
+}
+function openRecordDetail(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  $('recordModal').innerHTML = `
+    <div class="record-detail-head">
+      <span class="avatar" style="background:${r.color}">${r.initial}</span>
+      <div><div class="q-name">${esc(r.name)} ${recordStatusTag(r.status)}</div><div class="q-sub">${esc(r.phone)} · ${esc(r.serviceLabel)} · ${esc(r.qa)}</div></div>
+    </div>
+    <div class="record-detail-grid">
+      <div><span>商品 / 规格</span><b>${esc(r.product)}</b></div>
+      <div><span>服务时间</span><b>${esc(r.time)}</b></div>
+      <div><span>通话时长</span><b>${esc(r.duration)}</b></div>
+      <div><span>服务类型</span><b>${esc(r.serviceLabel)}</b></div>
+      <div><span>所在班级</span><b>${esc(r.className || '—')}</b></div>
+      <div><span>班主任</span><b>${esc(r.classTeacher || '—')}</b></div>
+    </div>
+    <div class="q-label">学员问题</div>
+    <div class="q-text">${esc(r.question)}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn primary" onclick="closeRecordDetail()">关闭</button></div>
+  `;
+  $('recordLayer').classList.add('show');
+}
+function closeRecordDetail() {
+  $('recordLayer').classList.remove('show');
+}
+
+/* ---------- 来电 / 通话 ---------- */
+/* 模拟腾讯云 IM / TUICallKit 的 onCallReceived 事件 */
+function simulateIncoming() {
+  if (phase !== 'idle') return toast('当前已有视频通话，请先结束当前通话', 'error');
+  const s = STUDENTS[nextStudentIndex % STUDENTS.length];
+  nextStudentIndex++;
+  openCall({ ...s });
+}
+function startCallById(id) {
+  const s = STUDENTS.find(x => x.id === id);
+  if (s) openCall(s);
+}
+function openCall(s) {
+  if (phase !== 'idle') return;
+  current = s;
+  phase = 'ringing';
+  callMinimized = false;
+  hideMini();
+  waited = s.wait;
+  $('ringKicker').textContent = '腾讯云 IM · ' + s.serviceLabel + '视频邀请';
+  $('ringAvatar').textContent = s.initial;
+  $('ringAvatar').style.background = s.color;
+  $('ringName').textContent = s.name;
+  $('ringPhone').textContent = s.phone;
+  $('ringProduct').textContent = s.product;
+  $('ringTopic').textContent = s.topic;
+  updateWaitText();
+  $('ringingPanel').classList.remove('hide');
+  $('incallPanel').classList.add('hide');
+  $('summaryLayer').classList.remove('show');
+  $('callLayer').classList.add('show');
+  renderAll();
+  clearInterval(waitTimer);
+  waitTimer = setInterval(() => {
+    waited++;
+    updateWaitText();
+    if ($('miniCall').classList.contains('show')) renderMini();
+  }, 1000);
+}
+function updateWaitText() {
+  $('ringWait').textContent = '已等待 ' + waited + ' 秒';
+}
+function acceptCall() {
+  if (phase !== 'ringing' || !current) return;
+  clearInterval(waitTimer);
+  phase = 'incall';
+  callMinimized = false;
+  hideMini();
+  seconds = 0;
+  muted = false;
+  cameraOn = true;
+  lastStudent = current;
+  $('ringingPanel').classList.add('hide');
+  $('incallPanel').classList.remove('hide');
+  $('callAvatar').textContent = current.initial;
+  $('callAvatar').style.background = current.color;
+  $('callName').textContent = current.name;
+  $('callPhone').textContent = current.phone;
+  $('callProduct').textContent = current.product;
+  $('callTimer').textContent = '00:00';
+  $('muteBtn').classList.remove('active');
+  $('muteBtn').innerHTML = iconUse('mic');
+  $('muteLabel').textContent = '静音';
+  $('cameraBtn').classList.add('active');
+  $('cameraBtn').innerHTML = iconUse('video');
+  $('cameraLabel').textContent = '摄像头';
+  $('localVideo').classList.remove('off');
+  $('localLabel').textContent = '我';
+  clearInterval(callTimer);
+  callTimer = setInterval(() => {
+    seconds++;
+    $('callTimer').textContent = duration();
+    if ($('miniCall').classList.contains('show')) $('miniTimer').textContent = duration();
+  }, 1000);
+  todayAccepted++;
+  renderAll();
+  toast('已接通 ' + current.name + ' 的视频通话', 'success');
+}
+function declineCall() {
+  if (phase !== 'ringing' || !current) return;
+  clearInterval(waitTimer);
+  const name = current.name;
+  closeCallLayer();
+  hideMini();
+  callMinimized = false;
+  phase = 'idle';
+  current = null;
+  renderAll();
+  toast('已拒接 ' + name + ' 的视频邀请');
+}
+function toggleMute() {
+  if (phase !== 'incall') return;
+  muted = !muted;
+  $('muteBtn').classList.toggle('active', muted);
+  $('muteBtn').innerHTML = iconUse(muted ? 'mic-off' : 'mic');
+  $('muteLabel').textContent = muted ? '已静音' : '静音';
+  if ($('miniCall').classList.contains('show')) renderMini();
+  toast(muted ? '已静音，学员听不到你的声音' : '已取消静音');
+}
+function toggleCamera() {
+  if (phase !== 'incall') return;
+  cameraOn = !cameraOn;
+  $('cameraBtn').classList.toggle('active', cameraOn);
+  $('cameraBtn').innerHTML = iconUse(cameraOn ? 'video' : 'video-off');
+  $('cameraLabel').textContent = cameraOn ? '摄像头' : '已关闭';
+  $('localVideo').classList.toggle('off', !cameraOn);
+  $('localLabel').textContent = cameraOn ? '我' : '摄像头已关闭';
+  if ($('miniCall').classList.contains('show')) renderMini();
+  toast(cameraOn ? '摄像头已开启' : '摄像头已关闭');
+}
+function switchCamera() {
+  if (phase !== 'incall') return;
+  toast('已切换摄像头（演示）');
+}
+function endCall() {
+  if (phase !== 'incall' || !current) return;
+  clearInterval(callTimer);
+  const s = current;
+  const dur = duration();
+  phase = 'summary';
+  lastStudent = s;
+  closeCallLayer();
+  hideMini();
+  callMinimized = false;
+  recent.unshift({ name:s.name, initial:s.initial, color:s.color, service:s.serviceLabel + ' · ' + s.qa, dur, time:'刚刚' });
+  if (s.recordId) {
+    const rec = records.find(r => r.id === s.recordId);
+    if (rec) {
+      rec.status = 'done';
+      rec.duration = dur;
+      rec.time = '刚刚';
+      renderRecords();
+    }
+  } else {
+    records.unshift({
+      id: 'rec' + Date.now(), status: 'done', name: s.name, initial: s.initial, color: s.color, phone: s.phone,
+      service: s.service, serviceLabel: s.serviceLabel, qa: s.qa, product: s.product, topic: s.topic,
+      className: s.className, classTeacher: s.classTeacher,
+      time: '刚刚', duration: dur, question: s.question, detail: s.detail, aiAnswer: s.aiAnswer
+    });
+    renderRecords();
+  }
+  $('summarySub').textContent = s.name + ' · ' + s.serviceLabel + ' · ' + s.qa;
+  $('summaryDuration').textContent = dur;
+  $('summaryLayer').classList.add('show');
+}
+function closeSummary() {
+  $('summaryLayer').classList.remove('show');
+  hideMini();
+  callMinimized = false;
+  phase = 'idle';
+  current = null;
+  seconds = 0;
+  if (view === 'records') renderRecords();
+  renderAll();
+}
+function closeCallLayer() {
+  $('callLayer').classList.remove('show');
+  $('ringingPanel').classList.add('hide');
+  $('incallPanel').classList.add('hide');
+}
+function hideMini() {
+  const mini = $('miniCall');
+  if (mini) mini.classList.remove('show');
+}
+function minimizeCall() {
+  if (phase !== 'ringing' && phase !== 'incall') return;
+  callMinimized = true;
+  $('callLayer').classList.remove('show');
+  renderMini();
+  $('miniCall').classList.add('show');
+  renderAll();
+}
+function restoreCall() {
+  if (phase !== 'ringing' && phase !== 'incall') return;
+  callMinimized = false;
+  hideMini();
+  $('callLayer').classList.add('show');
+  $('ringingPanel').classList.toggle('hide', phase !== 'ringing');
+  $('incallPanel').classList.toggle('hide', phase !== 'incall');
+}
+function acceptFromMini() {
+  if (phase !== 'ringing') return;
+  acceptCall();
+  restoreCall();
+}
+function renderMini() {
+  if (!current) return;
+  const ring = phase === 'ringing';
+  $('miniAvatar').textContent = current.initial;
+  $('miniAvatar').style.background = current.color;
+  $('miniName').textContent = current.name;
+  $('miniMeta').textContent = ring
+    ? `视频邀请 · 已等待 ${waited} 秒 · ${current.serviceLabel}`
+    : `视频通话中 · ${current.serviceLabel}`;
+  $('miniTimer').style.display = ring ? 'none' : '';
+  $('miniTimer').textContent = ring ? '' : duration();
+  $('miniActions').innerHTML = ring
+    ? `<button class="mini-btn red" onclick="event.stopPropagation();declineCall()" title="拒接">${iconUse('phone-off')}</button>
+       <button class="mini-btn green" onclick="event.stopPropagation();acceptFromMini()" title="接听">${iconUse('phone')}</button>
+       <button class="mini-btn brand" onclick="event.stopPropagation();restoreCall()" title="展开">${iconUse('expand')}</button>`
+    : `<button class="mini-btn gray ${muted ? 'active' : ''}" onclick="event.stopPropagation();toggleMute()" title="${muted ? '取消静音' : '静音'}">${iconUse(muted ? 'mic-off' : 'mic')}</button>
+       <button class="mini-btn red" onclick="event.stopPropagation();endCall()" title="结束通话">${iconUse('phone-off')}</button>
+       <button class="mini-btn brand" onclick="event.stopPropagation();restoreCall()" title="展开">${iconUse('expand')}</button>`;
+}
+
+/* ---------- AI 答疑（多轮对话） ---------- */
+function aiFollowUpText(s, prompt, turn) {
+  const p = prompt || '';
+  const topic = s.topic;
+  if (/例子|病例|临床/.test(p)) {
+    return `结合一个临床场景来理解「${topic}」：\n1. 先看患者主诉与关键体征，判断问题落在哪个系统。\n2. 再用「诊断依据—鉴别诊断—处理原则」三步展开。\n3. 最后回到考点，把最容易混淆的 1–2 个点单独记下来。\n提示：回答时尽量使用规范术语，并写出判断理由。`;
+  }
+  if (/表格|总结|对比|归纳/.test(p)) {
+    return `可以按下面四栏整理「${topic}」：\n\n| 维度 | 要点 |\n| 定义 | 先写核心概念与判断标准 |\n| 机制 | 用一句话解释为什么会这样 |\n| 鉴别 | 列出 1–2 个最易混淆的疾病 |\n| 处理 | 按「评估—治疗—随访」组织答案 |\n\n建议把这张表压缩成自己的记忆卡片。`;
+  }
+  if (/真题|题|练习|考/.test(p)) {
+    return `围绕「${topic}」可以练习以下 2 道题：\n1. 给出一段病例摘要，要求写出最可能的诊断及诊断依据。\n2. 针对同一病例，追问首选检查与处理原则。\n\n做题时先写关键词，再补完整句子，训练采分点。`;
+  }
+  if (/机制|原理|为什么|原因/.test(p)) {
+    return `从机制上看，「${topic}」可以从三个层次理解：\n1. 结构/生理基础：先明确正常状态。\n2. 病理改变：找出关键环节。\n3. 临床表现：把机制映射到症状、体征和检查结果。\n这样回答既能解释「为什么」，也能自然带出鉴别点。`;
+  }
+  return `针对你追问的「${p}」，结合「${topic}」可以这样补充：\n1. 先回到定义和判断标准，避免概念混淆。\n2. 再用机制解释临床表现，形成因果关系。\n3. 最后补充鉴别与处理原则，答题时按点作答。\n如果需要，我可以继续帮你拆成更细的考点。`;
+}
+/* ---------- 重置 / toast ---------- */
+function resetDemo() {
+  clearInterval(waitTimer);
+  clearInterval(callTimer);
+  closeCallLayer();
+  hideMini();
+  callMinimized = false;
+  $('summaryLayer').classList.remove('show');
+  $('recordLayer').classList.remove('show');
+  recent = RECENT_BASE.map(r => ({ ...r }));
+  records = seedRecords();
+  todayAccepted = 12;
+  phase = 'idle';
+  current = null;
+  lastStudent = null;
+  nextStudentIndex = 0;
+  cameraOn = true;
+  wbAi = { id: null, thread: [], thinking: false, turn: 0, last: '', seq: 0 };
+  recordFilter = { status: 'all', kw: '' };
+  seconds = 0;
+  renderRecords();
+  renderAll();
+  showView('workbench');
+  toast('演示已重置');
+}
+function toast(msg, type) {
+  const wrap = $('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; }, 2200);
+  setTimeout(() => el.remove(), 2500);
+}
+
+/* ---------- 初始化 ---------- */
+renderAll();
+renderRecords();
+setTimeout(() => { if (phase === 'idle') simulateIncoming(); }, 900);
+</script>
+<script>
+/* =========================================================
+   原型 PRD 标注面板
+   - 每个页面一份 Markdown PRD
+   - 支持预览、编辑、保存到 localStorage、恢复默认
+   - 由 index.html / teacher-im-call.html 分别初始化
+   ========================================================= */
+
+const PRD_DATA = {
+  admin: {
+    home: {
+      title: '主页',
+      markdown: `# 主页 · PRD
+
+## 页面目标
+作为原型入口页，说明 1对1 服务增量已接入现网后台，并提供主要业务模块快捷入口。
+
+## 入口与角色
+- 入口：顶部菜单「主页」。
+- 角色：运营管理员、教务管理员。
+
+## 页面结构
+- 欢迎区：平台说明、进入讲师列表、管理排班。
+- 快捷卡片：讲师列表、讲师排班、商品列表、学员评价。
+
+## 关键交互
+- 点击卡片跳转对应业务页面。
+- 不承载业务数据维护。
+
+## 数据说明
+- 静态文案 + 入口链接。
+
+## 验收标准
+- 四个快捷入口均可跳转。
+- 不出现与现网后台冲突的业务操作。`
+    },
+    overview: {
+      title: '服务概览',
+      markdown: `# 服务概览 · PRD
+
+## 页面目标
+汇总 1对1 服务的讲师、排班、商品、订单与评价运行情况，帮助运营快速发现待办。
+
+## 入口与角色
+- 入口：1对1服务 → 服务概览（当前菜单默认隐藏，可恢复）。
+- 角色：运营管理员。
+
+## 页面结构
+- 统计卡：服务讲师、本周可约时段、在售服务商品、学员平均评分。
+- 待办提醒：待配置排班、未来 7 天无可约时段、已下架商品。
+- 最近订单、最新评价。
+- 快捷操作：新增服务讲师、批量排班、新增商品、查看评价。
+
+## 关键规则
+- 统计与待办来自讲师、排班、商品、订单、评价数据。
+- 平均评分不包含已隐藏评价。
+- 菜单隐藏时不影响其他页面直接访问该路由。
+
+## 验收标准
+- 统计数字与对应模块数据一致。
+- 待办项可跳转到处理页面。`
+    },
+    lecturers: {
+      title: '讲师列表',
+      markdown: `# 讲师列表 · PRD
+
+## 页面目标
+维护 1对1 服务讲师档案、服务能力与展示信息，并作为排班、商品、评价、服务记录的数据源。
+
+## 入口与角色
+- 入口：1对1服务 → 讲师列表。
+- 角色：运营管理员、教务管理员。
+
+## 页面结构
+- 顶部：接待概览（统计所有启用讲师，分别显示可接待 / 暂不接待 / 临时不可接待人数，右侧排班管理入口）。
+- 筛选：服务能力、状态、姓名/电话、查询/重置。
+- 表格：讲师、服务能力、项目、专业、学员评分、状态、操作。
+- 操作：详情、编辑、服务记录、排班、评价、禁用/启用。
+- 分页：每页 10 条。
+
+## 字段与规则
+| 字段 | 说明 | 规则 |
+|---|---|---|
+| 姓名 | 服务讲师姓名 | 必填，不允许重名 |
+| 性别 | 男/女 | 必填 |
+| 联系电话 | 手机号 | 必填，11 位；编辑兼容脱敏号；不允许重复 |
+| 服务能力 | 答疑/1对1 | 至少一项 |
+| 项目/专业 | 关联范围 | 至少各一项 |
+| 擅长方向 | 文本 | 选填 |
+| 讲师院校 | 文本 | 选填，最多 20 字 |
+| 讲师标签 | 标签集 | 选填，最多 4 个，每个最多 6 字 |
+| 讲师照片 | 图片 | 必填，用于头像 |
+| 讲师简介 | 长文本 | 必填 |
+| 状态 | 启用/禁用 | 禁用后不可被新商品绑定 |
+
+## 学员评分规则
+- 数据来源：该服务讲师名下的全部学员评价，不限服务类型（1对1服务、答疑、预约答疑等均计入）。
+- 排除规则：已隐藏的评价不计入；置顶、是否已回复均不影响评分。
+- 计算方式：平均分 = 可见评价星级之和 ÷ 可见评价条数，列表展示保留 1 位小数。
+- 展示：列表「学员评分」列显示「★ 平均分（评价条数）」；无可见评价时显示「—」。
+- 示例：可见评价为 5★、4★、5★ 时，平均分 = 14 ÷ 3 ≈ 4.7，显示「★ 4.7（3）」。
+- 隐藏评价恢复展示后重新计入；隐藏后立即从平均值与条数中剔除。
+
+## 关键交互
+- 新增/编辑使用弹窗；展示信息模块包含照片、简介、院校、标签。
+- 删除仅允许无订单且无评价的讲师；否则提示禁用。
+- 详情只展示档案字段，不展示评分、排班、商品、评价等额外信息。
+- 服务记录进入二级页面，统计该讲师服务学员。
+- 服务讲师不再区分答疑类型，所有讲师按次统一价。
+
+## 验收标准
+- 新增/编辑校验完整，保存后列表与详情同步。
+- 禁用/删除规则生效。
+- 学员评分按可见评价的星级平均值计算，隐藏评价不计入，平均分与评价条数一致。
+- 讲师院校最多输入 20 字。`
+    },
+    'lecturer-records': {
+      title: '服务记录（服务讲师）',
+      markdown: `# 服务讲师 · 服务记录 · PRD
+
+## 页面目标
+查看单个服务讲师的每一次服务完成记录（服务台账）：每完成一次答疑或 1对1 服务生成一条，展示服务时间、学员、服务类型与实际消耗，便于追溯老师服务了谁、什么时候、消耗多少。
+
+## 入口与角色
+- 入口：讲师列表 → 操作列「服务记录」。
+- 角色：运营管理员、教务管理员。
+
+## 页面结构
+- 页面头部：讲师姓名 + 返回讲师列表。
+- 统计卡：服务学员数（去重人数）、答疑次数、1对1课时、最近服务时间。
+- 筛选：学员姓名/手机号、服务类型、服务时间起止、查询/重置。
+- 表格列：序号、服务时间、学员、手机号、服务类型、本次消耗、状态。
+- 分页：每页 10 条，支持上一页/页码/下一页，序号跨页连续。
+
+## 字段说明
+- **服务时间**：本次服务完成的时间（精确到分钟）。
+- **本次消耗**：答疑按「次」、1对1 按「课时」记；按实际消耗记，单次可能 >1（答疑一次可消耗多次、1对1 一次可消耗多课时）。
+- **状态**：固定「已完成」（仅已完成的服务进入台账）。
+- **不展示商品/规格**：台账聚焦「服务了谁、何时、消耗多少」，购买明细在订单/详情查看。
+
+## 关键规则
+- 行粒度：一次服务完成 = 一行；同一学员多次服务会出现多条，属于正常台账，不按学员去重。
+- 仅「已完成」的服务进入台账；待开始、待付款、已退款不计入。
+- 默认按服务时间倒序。
+- 姓名、手机号直接展示完整信息（不做脱敏）。
+- 统计口径：服务学员数 = 去重学员人数；答疑次数 / 1对1课时 = 对应类型本次消耗合计；最近服务 = 最新一条服务时间。
+- 每页 10 条，序号跨页连续；查询/重置后回到第 1 页。
+- 真实实现需为每条服务记录分配唯一 ID，避免重复写入/重复展示。
+
+## 验收标准
+- 同一学员多次服务会出现多行，不错误合并。
+- 本次消耗按类型展示单位：答疑按次、1对1按课时，允许 >1。
+- 姓名、手机号完整展示。
+- 统计中「服务学员数」为去重人数，课时合计与记录一致。
+- 分页可用：每页 10 条、序号跨页连续。`
+    },
+    levels: {
+      title: '讲师级别',
+      markdown: `# 讲师级别 · PRD
+
+## 页面目标
+维护内部讲师级别；答疑商品统一按次定价。
+
+## 入口与角色
+- 入口：讲师管理 → 讲师级别。
+- 角色：运营管理员。
+
+## 页面结构
+- 级别列表：序号、级别、排序、状态、讲师数、操作。
+
+## 关键规则
+- 讲师级别用于内部管理与讲师分类。
+- 答疑商品对所有讲师统一按次定价，不区分等级；服务讲师不再设置答疑类型。
+- 系统级别不可删除；被讲师使用的级别不可删除。
+- 排序数值越小越靠前。
+
+## 验收标准
+- 新建/编辑/排序/禁用生效。
+- 被使用的级别删除被拦截。`
+    },
+    schedule: {
+      title: '讲师排班',
+      markdown: `# 讲师排班 · PRD
+
+## 页面目标
+按 30 分钟粒度统一维护讲师的可约时段与接待状态（通用答疑与 1对1 服务共用同一批讲师，不区分排班类型），支持批量精细设置；历史排班按老师在操作列弹窗内查看（只读、可按日期筛选）。
+
+## 入口与角色
+- 入口：1对1服务 → 讲师排班。
+- 角色：教务管理员、运营管理员。
+
+## 页面结构
+- 筛选：接待状态、姓名/电话。
+- 表格：讲师、服务能力、接待状态、未来 7 天日期格、操作（历史排班）。
+- 范围：展示启用状态的讲师（覆盖通用答疑与 1对1 服务，不区分排班类型）；禁用讲师不参与排班。
+- 分页：每页 10 位，支持上一页/页码/下一页；已选讲师跨页保留。
+- 接待概览：所有启用讲师的可接待 / 暂不接待 / 临时不可接待 三类数量。
+- 批量栏：勾选讲师后打开「精细设置」。
+- 图例：可约、部分、请假、未配置。
+
+## 关键规则
+- 点击日期格直接进入精细设置，不再弹快捷选项。
+- 通用规则：工作时段可约、全天可约、上午请假、下午请假、全天请假。
+- 上午请假：9:00–12:00 不可约；下午请假：12:00–18:00 不可约。
+- 批量精细设置：选择目标日期，规则/逐格设置应用到所有选中讲师。
+- 仅启用状态的讲师参与排班（覆盖通用答疑与 1对1 服务，不区分排班类型）；禁用讲师不生成排班数据、不出现在列表。
+- 历史排班：操作列「历史排班」打开弹窗，按日期筛选查看该讲师过去的排班（只读）；不再提供全局历史排班切换。
+- 精细设置弹窗内点击「保存」即生效，无需页面级保存按钮；也不再有未保存状态。
+- 接待状态：暂不接待/可接待/临时不可接待；点击接待状态胶囊打开弹窗，可直接三选一，无需填写原因。
+- 接待三态对所有讲师统一生效（不区分答疑 / 1对1）；新增讲师默认「暂不接待」。
+- 弹窗保存时，未手动设置的暂不接待讲师若已配置可约时段会自动转为可接待；手动设置的暂不接待保持不变。
+
+## 验收标准
+- 单日与批量精细设置均能正确写入。
+- 取消不修改数据；点击「保存」才写入并生效。
+- 操作列可打开该讲师历史排班弹窗，支持按日期筛选且只读。
+- 禁用讲师不出现在讲师排班列表；讲师超过 10 位时支持分页。`
+    },
+    products: {
+      title: '商品列表',
+      markdown: `# 商品列表 · PRD
+
+## 页面目标
+管理服务商品，覆盖错题再练、智学、答疑、1对1服务四类，按类型配置价格、库存、展示与上下架；答疑按次统一定价、1对1按单课时定价。
+
+## 入口与角色
+- 入口：商品管理 → 商品列表。
+- 角色：运营管理员、教务管理员。
+
+## 页面结构
+- Tab：全部、答疑、1对1服务、错题再练/智学。
+- 筛选：状态、关键词（名称/讲师/项目/专业）。
+- 表格：名称、类型、关联、计价方式（答疑「单次」、1对1「单课时」）、价格、库存、虚拟销量、状态、操作。
+- 新增/编辑弹窗：1100px，基础信息 + 运营标签 + 商品服务 + 价格库存 + 展示说明 + 上下架。
+
+## 字段与规则
+| 模块 | 字段 | 规则 |
+|---|---|---|
+| 基础信息 | 商品分类 | 固定「服务」 |
+| 基础信息 | 商品名称 | 必填 |
+| 基础信息 | 商品类型 | 4 选 1，创建后不可修改 |
+| 基础信息 | 关联专业 | 项目/专业各选一项 |
+| 基础信息 | 商品排序 | 数值越小越靠前 |
+| 运营标签 | 售卖热词/标红热词/商品热词 | 标红需先选售卖热词；热词最多 10 项 |
+| 商品服务 | 商品服务 | 输入+添加，最多 10 项 |
+| 价格库存 | 答疑 | 单次价格 + 划线价；单一定价、不设档位；划线价不低于现价 |
+| 价格库存 | 1对1 | 单课时价格 + 划线价；不设档位；45 分钟/课时；划线价不低于现价 |
+| 价格库存 | 错题再练/智学 | 使用商品价格/划线价格，无档位 |
+| 价格库存 | 库存/虚拟销量 | 不能小于 0 |
+| 服务配置 | 答疑 | 全部讲师统一按次价，不区分讲师等级/类型；C 端按单次价格 × 购买次数递增购买 |
+| 服务配置 | 1对1 | 关联服务讲师、45 分钟/课时；有效期使用「上架与有效期」模块的通用「商品有效期类型/商品有效期」；C 端按课时单价 × 购买课时数购买 |
+| 展示说明 | 主图/详情图 | 选填，演示为上传占位 |
+| 上下架 | 自动上架、上下架时间、有效期 | 下架时间不早于上架时间 |
+
+## 验收标准
+- 四种商品类型均可新增/编辑并保存。
+- 答疑创建/编辑不区分讲师类型，价格仅单次价格且无档位。
+- 1对1 为单课时单价、无档位，C 端按课时单价 × 购买课时数购买。
+- 类型切换重置不兼容字段。
+- 列表价格、计价方式、关联信息与保存数据一致。`
+    },
+    orders: {
+      title: '订单管理-All',
+      markdown: `# 订单管理-All · PRD
+
+## 页面目标
+对齐现网订单字段，统一查看答疑与 1对1 服务订单，并从商品分类上区分服务子类型。
+
+## 入口与角色
+- 入口：订单管理 → 订单管理-All。
+- 角色：运营管理员、财务、教务管理员。
+
+## 页面结构
+- 筛选：关键词、商品名称、校区、商品分类、所属项目、所属专业、支付方式、订单状态、订单来源、起止日期。
+- 表格列：序号、订单编号、用户、商家、校区、商品、商品分类、所属项目、所属专业、书籍种类、订单金额、支付金额、实收金额、支付积分、支付方式、订单状态、是否删除、发货状态、退费状态、订单来源、订单提交时间、操作。
+- 订单详情：全部现网字段 + 课时/次数进度 + 核销/预约记录。
+
+## 关键规则
+- 商品分类显示为「服务-1对1服务」「服务-答疑」等。
+- 订单金额/支付金额/实收金额分列展示。
+- 退款仅对已付款订单开放；退款后状态变为已退款。
+- 表格支持横向滚动。
+
+## 验收标准
+- 筛选条件可组合查询与重置。
+- 商品分类细分正确。
+- 详情字段与列表数据一致。`
+    },
+    reviews: {
+      title: '学员评价',
+      markdown: `# 学员评价 · PRD
+
+## 页面目标
+以列表字段形式查看学员评价，支持置顶、详情、隐藏与筛选，便于运营跟进服务质量。
+
+## 入口与角色
+- 入口：1对1服务 → 学员评价。
+- 角色：运营管理员、教务管理员。
+
+## 页面结构
+- 筛选：服务讲师（姓名/手机号输入框）、服务类型、星级、时间范围、关键词。
+- 表格列：序号、学员、手机号、服务讲师、服务类型、评价内容、星级、标签、评价时间、状态、操作。
+- 操作：详情、置顶/取消置顶、隐藏/恢复展示。
+- 评价详情抽屉：学员、手机号、讲师、类型、星级、时间、完整内容、标签。
+
+## 关键规则
+- 手机号直接展示完整号码。
+- 评价内容最多显示 2 行，超出提供查看详情。
+- 置顶评价排在最前并高亮。
+- 隐藏评价不参与 C 端展示，不影响订单。
+- 分页每页 8 条。
+- 服务讲师筛选为输入框，支持按姓名/手机号模糊匹配，避免讲师过多时下拉查找困难。
+
+## 验收标准
+- 置顶、隐藏、恢复、详情操作生效。
+- 评分/内容/讲师（姓名/手机号）筛选正确。`
+    },
+    placeholder: {
+      title: '现有模块（占位）',
+      markdown: `# 现有模块占位 · PRD
+
+## 页面目标
+保留现网后台的其他模块入口，原型阶段以占位页说明该模块沿用现网实现。
+
+## 入口与角色
+- 入口：现网一级菜单下的占位模块。
+- 角色：按现网权限。
+
+## 页面结构
+- 页面标题使用当前菜单名称。
+- 说明该模块沿用现网后台，本期原型聚焦 1对1 服务增量。
+
+## 验收标准
+- 点击占位菜单可正常进入占位页。
+- 不出现空白页或报错。`
+    }
+  },
+  teacher: {
+    workbench: {
+      title: '答疑工作台',
+      markdown: `# 答疑工作台 · PRD
+
+## 页面目标
+面向答疑/1对1服务老师，基于腾讯云 IM 接待学员视频连线，并在右侧使用 AI 答疑资料辅助沟通。
+
+## 入口与角色
+- 入口：教务平台 → 1对1服务 → 答疑工作台。
+- 角色：答疑老师、1对1服务老师。
+
+## 页面结构
+- 顶部：腾讯云 IM 连接状态、今日已接、平均响应、在线时长。
+- 主区域左侧：等待学员视频连线 / 当前视频会话 / 最近会话。
+- 主区域右侧：当前或最近学员的问题 + AI 答疑助手（多轮追问）。
+- 顶部按钮：重置演示、模拟视频来电、PRD 标注。
+
+## 关键规则
+- 老师同一时间只能与一位学员连线，不存在待接列表/队列。
+- 学员发起视频邀请后弹出接听/拒接。
+- 视频接通后进入左视频、右 AI 答疑的双区域通话页。
+- 结束视频后自动生成服务记录，工作台保留最近会话与 AI 上下文。
+- 最小化后仍可浏览工作台/服务记录并使用 AI，通话计时不中断。
+
+## 腾讯云 IM 接入
+- 实际接入：@tencentcloud/chat 登录 + TUICallKit。
+- 事件：onCallReceived、accept、reject、hangup。
+- 当前演示用模拟事件和模拟视频画面代替。
+
+## 验收标准
+- 同一时间仅存在一个视频会话。
+- 视频邀请、接通、结束流程正常。
+- 右侧 AI 答疑可多轮追问，且与通话页共享上下文。`
+    },
+    records: {
+      title: '服务记录',
+      markdown: `# 服务记录 · PRD
+
+## 页面目标
+查看待开始（预约答疑）与已完成的视频服务记录，支持按学员/手机号与状态查询。
+
+## 入口与角色
+- 入口：教务平台 → 1对1服务 → 服务记录。
+- 角色：答疑老师、1对1服务老师。
+
+## 页面结构
+- 统计：待开始、已完成、本周服务。
+- 筛选：学员姓名/手机号、状态、查询/重置。
+- 表格列：学员、状态、服务类型、商品/规格、所在班级、学员问题、服务时间、时长、操作。
+- 操作：待开始 → 开始视频；已完成 → 查看详情。
+
+## 字段与规则
+| 字段 | 说明 | 规则 |
+|---|---|---|
+| 所在班级 | 学员班级 | 显示班级名称 + 班主任 |
+| 状态 | 待开始/已完成 | 待开始仅在预约开始前 5 分钟内允许开始视频 |
+| 学员问题 | 完整问题 | 详情中展示 |
+| 服务时间 | 预约时间/完成时间 | 待开始显示预约时间 |
+| 时长 | 视频时长 | 已完成展示 |
+
+## 关键规则
+- 开始视频前校验预约时间：提前超过 5 分钟点击弹出吐司，提示距开始剩余分钟数；开始前 5 分钟内或已过开始时间允许发起。
+- 视频完成后记录自动转为已完成并写入时长。
+- 名下待开始记录展示班级与班主任，便于了解由哪位老师服务。
+
+## 验收标准
+- 筛选、状态切换、详情查看正常。
+- 过早开始视频被拦截并提示。
+- 完成后状态、时长与新记录正确。`
+    },
+    call: {
+      title: '视频通话',
+      markdown: `# 视频通话 · PRD
+
+## 页面目标
+提供腾讯云 IM 视频接听与通话能力，左侧视频沟通，右侧 AI 答疑资料检索，便于老师边沟通边查资料。
+
+## 入口与角色
+- 入口：工作台收到视频邀请 / 服务记录点击「开始视频」。
+- 角色：答疑老师、1对1服务老师。
+
+## 页面结构
+- 来电层：学员视频预览、学员信息、服务类型、问题、等待时长、接听视频/拒接、最小化。
+- 通话页：左侧视频区（远端视频、本地预览、计时、学员信息、麦克风、摄像头、切换摄像头、结束）；右侧 AI 答疑资料区（学员问题、AI 答案、快捷追问、输入框）。
+- 结束弹窗：视频时长、服务记录已生成。
+
+## 关键规则
+- 同一时间仅允许一个视频通话。
+- 接听后开始计时；结束生成服务记录。
+- 摄像头可关闭；本地预览同步显示摄像头已关闭。
+- 最小化收起为右上角悬浮条，支持接听、拒接、静音、结束、展开；计时不中断。
+- 右侧 AI 答疑与工作台共享上下文；不提供学员文字聊天。
+
+## 腾讯云 IM 接入
+- @tencentcloud/chat 登录、TUICallKit 视频通话。
+- 真实接入需要 SDKAppID、userSig 等配置；当前为模拟画面与事件。
+
+## 验收标准
+- 接听/拒接/结束/最小化/恢复流程正常。
+- 视频与 AI 答疑可同时使用。
+- 结束生成服务记录并更新记录状态。`
+    }
+  }
+};
+
+/* ---------- Markdown 渲染（轻量） ---------- */
+function prdEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function prdInline(s) {
+  return prdEsc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function prdMarkdown(md) {
+  const lines = String(md || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  let i = 0;
+  const sep = l => /^\|?[\s:|-]+\|?$/.test(l) && l.includes('-');
+  const cells = l => l.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) {
+      const n = h[1].length;
+      out.push(`<h${n}>${prdInline(h[2])}</h${n}>`);
+      i++; continue;
+    }
+    if (/^\|/.test(line) && i + 1 < lines.length && sep(lines[i + 1])) {
+      const head = cells(line);
+      let j = i + 2;
+      const rows = [];
+      while (j < lines.length && /^\|/.test(lines[j])) { rows.push(cells(lines[j])); j++; }
+      out.push(`<table class="prd-table"><thead><tr>${head.map(c => `<th>${prdInline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${prdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+      i = j; continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^[-*]\s+/, '')); i++; }
+      out.push(`<ul>${items.map(x => `<li>${prdInline(x)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\d+\.\s+/, '')); i++; }
+      out.push(`<ol>${items.map(x => `<li>${prdInline(x)}</li>`).join('')}</ol>`);
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) { items.push(lines[i].replace(/^>\s?/, '')); i++; }
+      out.push(`<blockquote>${items.map(x => prdInline(x)).join('<br>')}</blockquote>`);
+      continue;
+    }
+    if (/^---+$/.test(line)) { out.push('<hr>'); i++; continue; }
+    out.push(`<p>${prdInline(line)}</p>`);
+    i++;
+  }
+  return out.join('');
+}
+
+/* ---------- 面板 ---------- */
+(function () {
+  let ctx = null;
+  let currentKey = null;
+  let dirty = false;
+  let mode = 'preview';
+  let built = false;
+  let lastFocus = null;
+
+  const $id = id => document.getElementById(id);
+  const storeKey = key => `prd:${ctx.app}:${key}`;
+  const data = () => PRD_DATA[ctx.app] || {};
+  const item = () => data()[currentKey] || { title: currentKey, markdown: '' };
+
+  function readStore(key) {
+    try { return localStorage.getItem(storeKey(key)); } catch (e) { return null; }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(storeKey(key), value); return true; } catch (e) { return false; }
+  }
+  function removeStore(key) {
+    try { localStorage.removeItem(storeKey(key)); } catch (e) {}
+  }
+
+  function build() {
+    if (built) return;
+    const layer = document.createElement('div');
+    layer.className = 'prd-layer';
+    layer.id = 'prdLayer';
+    layer.innerHTML = `
+      <div class="prd-panel">
+        <div class="prd-head">
+          <div>
+            <div class="prd-title"><span class="prd-badge">PRD</span><span id="prdTitle">页面 PRD</span></div>
+            <div class="prd-sub" id="prdSub">开发查阅与标注</div>
+          </div>
+          <button class="prd-close" onclick="closePrdPanel()" title="关闭">✕</button>
+        </div>
+        <div class="prd-toolbar">
+          <select class="prd-select" id="prdPageSelect" onchange="prdSwitchPage(this.value)"></select>
+          <div class="prd-tabs">
+            <button class="prd-tab on" id="prdPreviewTab" onclick="prdSetMode('preview')">预览</button>
+            <button class="prd-tab" id="prdEditTab" onclick="prdSetMode('edit')">编辑</button>
+          </div>
+        </div>
+        <div class="prd-body">
+          <div class="prd-preview" id="prdPreview"></div>
+          <textarea class="prd-editor" id="prdEditor" spellcheck="false" oninput="prdOnEdit()"></textarea>
+        </div>
+        <div class="prd-foot">
+          <span class="prd-status" id="prdStatus"></span>
+          <button class="prd-btn" onclick="prdReset()">恢复默认</button>
+          <button class="prd-btn primary" onclick="prdSave()">保存</button>
+          <button class="prd-btn" onclick="closePrdPanel()">关闭</button>
+        </div>
+      </div>`;
+    document.body.appendChild(layer);
+    layer.addEventListener('click', e => { if (e.target === layer) closePrdPanel(); });
+    $id('prdPageSelect').innerHTML = Object.keys(data()).map(key => `<option value="${key}">${prdEsc(data()[key].title)}</option>`).join('');
+    built = true;
+  }
+
+  function setMode(next) {
+    mode = next;
+    const preview = $id('prdPreview');
+    const editor = $id('prdEditor');
+    $id('prdPreviewTab').classList.toggle('on', mode === 'preview');
+    $id('prdEditTab').classList.toggle('on', mode === 'edit');
+    if (mode === 'edit') {
+      editor.classList.add('show');
+      preview.style.display = 'none';
+      editor.focus();
+    } else {
+      editor.classList.remove('show');
+      preview.style.display = '';
+      preview.innerHTML = prdMarkdown(editor.value);
+    }
+  }
+
+  function status(custom) {
+    const el = $id('prdStatus');
+    if (!el) return;
+    if (dirty) {
+      el.textContent = '有未保存修改';
+      el.className = 'prd-status dirty';
+    } else if (custom) {
+      el.textContent = '已自定义 · 自动保存在本地浏览器';
+      el.className = 'prd-status custom';
+    } else {
+      el.textContent = '默认版本';
+      el.className = 'prd-status';
+    }
+  }
+
+  function loadPage(key) {
+    currentKey = key;
+    const meta = data()[key] || { title: key, markdown: '' };
+    const stored = readStore(key);
+    const editor = $id('prdEditor');
+    const select = $id('prdPageSelect');
+    if (select) select.value = key;
+    $id('prdTitle').textContent = meta.title;
+    $id('prdSub').textContent = `开发查阅与标注 · ${ctx.app === 'admin' ? '网校后台' : '教务平台'}`;
+    editor.value = stored != null ? stored : meta.markdown;
+    dirty = false;
+    $id('prdPreview').innerHTML = prdMarkdown(editor.value);
+    status(stored != null);
+    setMode('preview');
+  }
+
+  function open() {
+    build();
+    lastFocus = document.activeElement;
+    const keys = Object.keys(data());
+    let key = typeof ctx.currentKey === 'function' ? ctx.currentKey() : ctx.currentKey;
+    if (!data()[key]) key = keys[0];
+    loadPage(key);
+    $id('prdLayer').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    if (!built) return;
+    if (dirty && !window.confirm('当前 PRD 有未保存修改，确定关闭？')) return;
+    $id('prdLayer').classList.remove('show');
+    document.body.style.overflow = '';
+    dirty = false;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function switchPage(key) {
+    if (!data()[key] || key === currentKey) return;
+    if (dirty && !window.confirm('当前 PRD 有未保存修改，切换后将丢失，是否继续？')) {
+      $id('prdPageSelect').value = currentKey;
+      return;
+    }
+    loadPage(key);
+  }
+
+  function onEdit() {
+    dirty = true;
+    status(true);
+  }
+
+  function save() {
+    if (!built) return;
+    if (!dirty) {
+      if (window.toast) window.toast('当前 PRD 没有修改');
+      return;
+    }
+    const ok = writeStore(currentKey, $id('prdEditor').value);
+    dirty = false;
+    status(ok);
+    setMode('preview');
+    if (window.toast) window.toast(ok ? 'PRD 已保存（本地浏览器）' : '浏览器不支持本地保存');
+  }
+
+  function reset() {
+    if (!built) return;
+    if (!window.confirm('恢复为默认 PRD？当前自定义内容将被清除。')) return;
+    removeStore(currentKey);
+    loadPage(currentKey);
+    if (window.toast) window.toast('已恢复默认 PRD');
+  }
+
+  window.initPrdWidget = function (options) {
+    ctx = options;
+    build();
+  };
+  window.openPrdPanel = open;
+  window.closePrdPanel = close;
+  window.prdSwitchPage = switchPage;
+  window.prdSetMode = setMode;
+  window.prdOnEdit = onEdit;
+  window.prdSave = save;
+  window.prdReset = reset;
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && built && $id('prdLayer').classList.contains('show')) close();
+  });
+})();
+
+</script>
+<script>
+initPrdWidget({
+  app: 'teacher',
+  currentKey: () => {
+    if (phase === 'ringing' || phase === 'incall' || phase === 'summary') return 'call';
+    return view === 'records' ? 'records' : 'workbench';
+  }
+});
+</script>
+</body>
+</html>
